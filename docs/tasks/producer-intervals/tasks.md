@@ -3,8 +3,8 @@
 | ID | Subtask | Status | Depende de | Etapa | Bloqueante |
 |---|---|---|---|---|---|
 | T0 | Spike: Drizzle + `sqlite-proxy` + `node:sqlite` (fora do repo) | done | - | 0 | sim |
-| T1 | Setup do projeto conforme "Ferramentas do projeto" em `stack.md`: Hono, `vitest`, `engines >= 24`, scripts, `.gitignore` | todo | T0 | 1 | sim |
-| T10 | Fixtures e `expected.json` dos cenários de `docs/test-scenarios.md` | todo | T1 | 2 | sim |
+| T1 | Setup do projeto conforme "Ferramentas do projeto" em `stack.md`: Hono, `vitest`, `engines >= 24`, scripts, `.gitignore` | done | T0 | 1 | sim |
+| T10 | Fixtures e `expected.json` dos cenários de `docs/test-scenarios.md` | doing | T1 | 2 | sim |
 | T2 | Banco: adaptador em `libs/database`, schema e DDL das 5 tabelas em `database/` (com colunas de busca e índices) e `libs/text` | todo | T1 | 2 | sim |
 | T13 | Banco: conferir `docs/database-schema.md`, `schema.ts` e `ddl.ts` consistentes entre si | todo | T2 | 3 | sim |
 | T3 | `libs/csv` (genérico) e `seed/movielist.service.ts` (regras de entrada e mensagens de erro) | todo | T2, T10 | 3 | sim |
