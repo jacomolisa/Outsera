@@ -1,4 +1,25 @@
 import { z } from '@hono/zod-openapi';
+import { paginatedSchema, paginationShape } from '../../shared/pagination.js';
+import { optionalInteger } from '../../shared/params.js';
+import { namedResourceShape } from '../../shared/reference.js';
+import { searchTerm } from '../../shared/search.js';
+
+export const producerSchema = z.object(namedResourceShape).openapi('Producer', { description: 'Produtor de filmes.' });
+
+export const producerListSchema = paginatedSchema(producerSchema, 'ProducerList', 'Página de produtores.');
+
+export const producerQuerySchema = z.object({
+  name: searchTerm('do nome', 'carr'),
+  studioId: optionalInteger({
+    description:
+      'Produtores com ao menos um filme deste estúdio, vencedor ou não. Combina com os outros filtros usando E.',
+    example: 1,
+    minimum: 1,
+  }),
+  ...paginationShape,
+});
+
+export type ProducerQuery = z.infer<typeof producerQuerySchema>;
 
 export const intervalSchema = z
   .object({

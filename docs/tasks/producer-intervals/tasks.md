@@ -13,7 +13,7 @@
 | T6 | Swagger da rota exigida: `/openapi.json`, `/docs`, dados gerais, tag e verificação do uso de CDN. Teste 18 | done | T5 | 6 | sim |
 | T12 | Cenários de filmes, produtores, estúdios, busca, parâmetros e Swagger: linhas em `docs/test-scenarios.md`, fixtures e `expected.json` à mão | done | T6 | 7 | sim |
 | T15 | `shared/` (erro, hook de validação, paginação, id, `{ id, name }`) e domínio movies: lista, filtros, detalhe, documentação e testes | done | T12 | 8 | sim |
-| T16 | Domínio producers: lista, filtros, detalhe, ordem das rotas, documentação e testes | todo | T15 | 9 | sim |
+| T16 | Domínio producers: lista, filtros, detalhe, ordem das rotas, documentação e testes | done | T15 | 9 | sim |
 | T17 | Domínio studios: lista, filtros, detalhe, documentação e testes | todo | T15 | 9 | sim |
 | T7 | Conferência final: matriz completa passando, cada cenário com o seu teste e OpenAPI igual ao contrato | todo | T16, T17 | 10 | sim |
 | T8 | README: requisitos, como rodar, como testar, limitações | todo | T7 | 11 | sim |
