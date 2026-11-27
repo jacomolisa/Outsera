@@ -65,9 +65,29 @@ Registre aqui onde houve discordância, correção ou escolha própria.
 | Revisão: plano antes do setup | A pedido do usuário, a IA achou um impasse entre subtasks, a ampliação travando a rota exigida e definições faltando (setup, testes e casos de entrada), cada uma com recomendação | Recomendações aceitas | O avaliador usa outros CSVs, e os testes precisam de comportamento definido antes de serem escritos |
 | Arquitetura: `libs/` | Parser com as regras de entrada em `libs/csv`. A IA apontou a contradição com "`libs/` sem regra de negócio" | `libs/` só com utilitários, e as regras em serviço que usa a lib. A IA aplicou o mesmo critério ao schema e ao DDL, que foram para `src/database/` | Correção do usuário |
 
+## Implementação
+
+O usuário pediu que o agente analisasse o plano e executasse as tarefas até o final. O agente implementou as subtasks T1 a T10 e T12, T13 e T15 a T17, com um commit por task, em uma branch separada da `main`. A publicação (T11) ficou para o usuário autorizar.
+
+Os ajustes abaixo foram feitos pelo agente durante a implementação, sem consulta prévia. Nenhum muda uma regra de negócio, e todos estão sujeitos à revisão do usuário.
+
+| Tema | O que foi feito | Motivo |
+|---|---|---|
+| Finais de linha das fixtures | `.gitattributes` impede a conversão em `test/fixtures/` | O git estava convertendo finais de linha, e há cenários que testam BOM, CRLF e Latin-1 |
+| `HEAD` | Registrado no contrato como exceção ao `404`, com o cenário 36 | Verificado no código do Hono: é atendido pela rota `GET`. O plano previa esse registro |
+| Swagger UI | Versão da `swagger-ui-dist` fixada, e aviso no README sobre a internet | A interface vem de uma CDN e, sem versão, mudaria sozinha |
+| Carga | `INSERT` em lotes, com os ids calculados em memória | Ids previsíveis, conforme as regras, e menos idas ao banco |
+| Documentação dos parâmetros | Tipo declarado à mão nos schemas que usam `preprocess` | A conversão aceita só dígitos, mas esconde o tipo do gerador do OpenAPI. O cenário 54 confere o resultado |
+
 ## Validação do resultado
 
-Ainda não há implementação. Até aqui foi conferido:
+- **Testes de integração:** 180 testes passando, inclusive depois de uma instalação limpa com `npm ci`. Todos os cenários da matriz têm teste. Os resultados esperados foram escritos antes da implementação correspondente, a partir das regras.
+- **Contrato:** o cenário 54 compara o OpenAPI gerado com as rotas, os parâmetros e os status do contrato.
+- **Volume:** um script temporário, fora do repositório, gerou CSVs de 206, 10 mil e 100 mil linhas. Nos três, `min` e `max` bateram com um cálculo independente em memória. Com 100 mil linhas, a carga levou cerca de 7 s e o endpoint de intervalos, cerca de 0,7 s, na máquina de desenvolvimento.
+- **Execução real:** `npm run dev` e `npm run build` com `npm start` responderam por HTTP. Porta ocupada e CSV inexistente encerraram o processo com código 1 e mensagem clara.
+- **Não conferido:** a renderização do Swagger UI em um navegador (foram conferidos o HTML e o `openapi.json`) e a execução em outros sistemas operacionais.
+
+Antes da implementação foi conferido:
 
 - **CSV do desafio:** um script temporário, fora do repositório, recalculou 206 filmes, 42 vencedores, 4 produtores com 2 vitórias ou mais e 4 intervalos. `min` e `max` bateram com `domain-rules.md`.
 - **Separação de nomes:** quatro variações de split foram comparadas. Duas geraram 5 nomes iniciados por `and`, sem alterar `min` e `max`. A expressão de referência foi testada em casos de borda.

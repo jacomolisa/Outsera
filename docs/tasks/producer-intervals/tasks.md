@@ -17,8 +17,8 @@
 | T17 | Domínio studios: lista, filtros, detalhe, documentação e testes | done | T15 | 9 | sim |
 | T7 | Conferência final: matriz completa passando, cada cenário com o seu teste e OpenAPI igual ao contrato | done | T16, T17 | 10 | sim |
 | T8 | README: requisitos, como rodar, como testar, limitações | done | T7 | 11 | sim |
-| T9 | Atualizar comandos no `AGENTS.md` e fechar `docs/AI-USAGE.md` | todo | T7 | 11 | sim |
-| T11 | Publicar o código em um repositório git remoto (requisito 4.5) | todo | T8, T9 | 12 | não |
+| T9 | Atualizar comandos no `AGENTS.md` e fechar `docs/AI-USAGE.md` | done | T7 | 11 | sim |
+| T11 | Publicar o código em um repositório git remoto (requisito 4.5) | blocked | T8, T9 | 12 | não |
 
 ## Verificação de cada subtask
 
@@ -34,6 +34,7 @@
 ## Notas
 
 - Portão de início: a seção "Decisões em aberto" do `plan.md` está vazia. T1 está liberada para começar.
+- T11 está `blocked`: aguarda o usuário escolher o serviço e a visibilidade do repositório e autorizar o push. Ainda não há remote configurado.
 - T0: validado em Node 24.21 (relações N:N, `LAG`, transação com rollback). Resultado registrado em `docs/discovery/stack.md`.
 - T2 e T10 estão na mesma etapa porque não dependem uma da outra.
 - Até a T6, o endpoint exigido fica pronto, testado e no Swagger. A ampliação começa na T12.

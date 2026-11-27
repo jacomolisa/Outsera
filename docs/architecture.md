@@ -67,6 +67,7 @@ test/
 server -> config, app
 app    -> api/index, seed, database, libs
 api/index -> api/<modulo> -> shared, database, libs
+shared -> libs
 seed   -> database, libs
 ```
 

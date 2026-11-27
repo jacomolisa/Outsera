@@ -41,10 +41,10 @@ Fontes da verdade, permanentes, em `docs/`:
 
 ## Comandos
 
-_Preencher após a implementação:_
-
-- Rodar a aplicação: TBD
-- Rodar os testes de integração: TBD
+- Instalar: `npm ci`
+- Rodar a aplicação: `npm run dev` (ou `npm run build` e `npm start`)
+- Rodar os testes de integração: `npm test`
+- Checar os tipos: `npm run typecheck`
 
 ## Regras do domínio (críticas)
 
