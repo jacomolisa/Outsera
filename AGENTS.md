@@ -4,7 +4,7 @@ Instruções para agentes de IA que trabalham neste repositório.
 
 ## Objetivo
 
-API RESTful que lê `docs/challenge/Movielist.csv` (Golden Raspberry Awards, categoria Pior Filme) e expõe o produtor com maior e o com menor intervalo entre dois prêmios consecutivos. Enunciado completo: `docs/challenge/Avaliacao Outsera - Back-End.md`.
+API RESTful que lê `docs/challenge/Movielist.csv` (Golden Raspberry Awards, categoria Pior Filme) e expõe o produtor com maior e o com menor intervalo entre dois prêmios consecutivos. Por decisão, também expõe a leitura de filmes, produtores e estúdios (fora do exigido; o endpoint de intervalos tem prioridade). Enunciado completo: `docs/challenge/Avaliacao Outsera - Back-End.md`.
 
 ## Stack
 
@@ -20,7 +20,7 @@ Definida no Discovery. Alternativas, medições, motivos e débito técnico em `
 
 ## Arquitetura
 
-Estrutura de pastas, camadas, regras de dependência e decisões de desenho em `docs/architecture.md`. Resumo: camada HTTP em `src/api/` (um `index.ts` agrupador e uma pasta por recurso), infraestrutura em `src/libs/`, carga do CSV em `src/seed/`. Siga esse documento ao criar arquivos e atualize-o se a estrutura mudar.
+Estrutura de pastas, camadas, regras de dependência e decisões de desenho em `docs/architecture.md`. Resumo: camada HTTP em `src/api/` (um `index.ts` agrupador e uma pasta por recurso), tabelas em `src/database/`, carga e regras do CSV em `src/seed/`. `src/libs/` é só de utilitários genéricos: regra de negócio fica em serviço, que usa as libs. Siga esse documento ao criar arquivos e atualize-o se a estrutura mudar.
 
 ## Documentação de referência
 
@@ -35,7 +35,7 @@ Fontes da verdade, permanentes, em `docs/`:
 | `docs/test-scenarios.md` | Matriz de testes com os resultados esperados |
 | `docs/discovery/stack.md` | Stack, alternativas e débito técnico |
 
-- `docs/tasks/<slug>/` (`plan.md`, `tasks.md`) é **temporário**: serve só para conduzir o desenvolvimento. Não é fonte da verdade, e nenhum documento permanente deve apontar para ele. Uma decisão que precise durar vai para o documento permanente correspondente.
+- `docs/tasks/<slug>/` (`plan.md`, `tasks.md`) conduz o desenvolvimento e **fica no repositório**: neste desafio, faz parte do registro de uso de IA e mostra o que foi planejado e executado. Não apague a pasta, mesmo com a tarefa concluída. Ela não é fonte da verdade: uma decisão que precise durar vai para o documento permanente correspondente, e nenhum documento permanente deve depender dela. A única exceção para apontar para ela é `docs/AI-USAGE.md`, e só para indicar onde está o histórico.
 - Se o código divergir de um desses documentos, o documento vence, a não ser que a tarefa seja justamente mudá-lo. Nesse caso, atualize o documento na mesma tarefa (para o banco, ver "Validação do schema").
 - Um cenário de teste novo exige uma linha em `docs/test-scenarios.md`.
 
@@ -70,7 +70,7 @@ _Preencher após a implementação:_
 - REST nível 2 de Richardson: verbos HTTP e status codes corretos, recursos em URLs. Sem HATEOAS.
 - Somente testes de integração. Sem testes unitários. Eles devem subir a aplicação e conferir a resposta contra os dados do CSV.
 - Carga do CSV no banco ao iniciar a aplicação.
-- Documentar a API com Swagger/OpenAPI.
+- Documentar a API com Swagger/OpenAPI, cumprindo a seção "Documentação no Swagger" de `docs/api-contract.md`. Rota sem essa documentação não está pronta.
 - README com instruções para rodar o projeto e os testes.
 
 ## Convenções
@@ -104,4 +104,4 @@ Todo trabalho não trivial vive em `docs/tasks/<slug>/`, mesmo que seja uma tare
 
 ## Registro de uso de IA
 
-O uso de IA é avaliado. Ao tomar uma decisão relevante ou corrigir uma sugestão do agente, registre em `docs/AI-USAGE.md`.
+O uso de IA é avaliado. Ao tomar uma decisão relevante ou corrigir uma sugestão do agente, registre em `docs/AI-USAGE.md`. Esse registro é complementado pelo Discovery (`docs/discovery/`), por `docs/tasks/` e pelo histórico do git.

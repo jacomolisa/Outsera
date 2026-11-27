@@ -13,100 +13,109 @@ Visão da arquitetura da API de intervalos de prêmios. A stack e as alternativa
 
 ```
 src/
-  server.ts                  # entrypoint: lê config, chama createApp, listen
-  app.ts                     # createApp({ csvPath }) -> Hono (testes usam app.request())
+  server.ts                  # entrypoint: checa o Node, lê config, chama createApp, listen
+  app.ts                     # await createApp({ csvPath, database }) (testes usam app.request())
   config.ts                  # PORT, CSV_PATH (padrão: docs/challenge/Movielist.csv)
-  libs/                      # infraestrutura, sem regra de negócio e sem HTTP
+  libs/                      # utilitários genéricos: sem regra de negócio, sem domínio e sem HTTP
     database/
-      sqlite-adapter.ts      # ÚNICO módulo que conhece o node:sqlite
-      schema.ts              # tabelas Drizzle
-      ddl.ts                 # CREATE TABLE (única fonte do DDL)
+      sqlite-adapter.ts      # ÚNICO módulo que conhece o node:sqlite: abre o banco e liga ao Drizzle
     csv/
-      parse.ts               # CSV -> MovieRecord[] (puro: BOM, ';', winner, split de nomes)
-  seed/
-    load.ts                  # MovieRecord[] -> banco, em transação (une libs/csv e libs/database)
-  shared/                    # erros e middlewares comuns (criar só quando houver o primeiro uso)
+      parse.ts               # texto -> linhas e colunas, com o número de cada linha
+    text/
+      normalize.ts           # funções de texto: colapsar espaços e normalizar para busca
+  database/                  # definição do banco desta aplicação
+    schema.ts                # tabelas Drizzle
+    ddl.ts                   # CREATE TABLE (única fonte do DDL)
+  seed/                      # carga do CSV, com as regras de entrada
+    movielist.service.ts     # lê o arquivo, usa libs/csv e aplica as regras -> MovieRecord[]
+    load.service.ts          # MovieRecord[] -> banco, em transação
+  shared/                    # comum às rotas: erro, hook de validação, schemas de paginação, id e { id, name }
   api/                       # raiz da camada HTTP: onde as rotas começam
     index.ts                 # agrupador: monta cada módulo com app.route('/<recurso>', ...)
     openapi.ts               # /openapi.json e Swagger UI (/docs), agregando os módulos
     producers/               # módulo (feature): tudo de /producers junto
-      producers.routes.ts    # exporta um Hono com GET /intervals (OpenAPI)
-      producers.schemas.ts   # schemas Zod da resposta (rota e OpenAPI)
+      producers.routes.ts    # GET /intervals, GET / e GET /:id (OpenAPI), nesta ordem
+      producers.schemas.ts   # schemas Zod (validação e OpenAPI)
+      producers.service.ts   # lista, filtros e detalhe
       intervals.service.ts   # consulta com LAG + escolha de min/max e empates
-    movies/                  # futuro: GET /movies, GET /movies/:id
-    studios/                 # futuro
+    movies/                  # movies.routes.ts, movies.schemas.ts, movies.service.ts
+    studios/                 # studios.routes.ts, studios.schemas.ts, studios.service.ts
 test/
   fixtures/
     <cenario>/movielist.csv    # CSV do cenário
     <cenario>/expected.json    # resultado esperado, escrito à mão
-  intervals.test.ts
+  intervals.test.ts          # os demais testes seguem o mesmo padrão, um arquivo por domínio
 ```
+
+## `libs/` e serviços
+
+- **`libs/`** é uma biblioteca de utilitários. Uma função só entra ali se fizer sentido em outro projeto: não conhece filmes, produtores, colunas do CSV nem rotas.
+- **Regra de negócio fica em serviço**, que usa `libs/` como ferramenta. Exemplo: `libs/csv` separa o texto em linhas e colunas. Cabeçalho estrito, quantidade de colunas, `year`, `winner` e separação de produtores e estúdios são do `seed/movielist.service.ts`.
+
+| O que | Onde |
+|---|---|
+| Quebrar linhas (`\n`, `\r\n`), remover BOM, ignorar linhas em branco, separar por um delimitador informado, numerar linhas | `libs/csv` |
+| Colapsar espaços, remover acentos, normalizar para busca | `libs/text` |
+| Abrir o SQLite, ativar chaves estrangeiras, adaptar ao Drizzle | `libs/database` |
+| Ler como UTF-8 e traduzir falhas em mensagens de CSV inválido; regras das colunas | `seed/movielist.service.ts` |
+| Tabelas e DDL | `database/` |
+| Cálculo, filtros e ordem | serviços de `api/<modulo>/` |
 
 ## Dependências entre camadas
 
 ```
-server -> app -> api/index -> api/<modulo> -> libs/database
-                  app -> seed -> libs/csv, libs/database
+server -> config, app
+app    -> api/index, seed, database, libs
+api/index -> api/<modulo> -> shared, database, libs
+seed   -> database, libs
 ```
 
-- `libs/` não importa de `api/` nem de `seed/`.
+- `libs/` não importa nada de fora dela.
+- `database/` não importa de `api/`, `seed/` nem `shared/`.
 - Módulos de `api/` não importam uns dos outros. O que for comum vai para `shared/`.
 - `api/index.ts` só agrupa. Não tem regra de negócio.
 
 ## Fluxo
 
 ```
-CSV --parse--> MovieRecord[] --load (transação)--> SQLite em memória
-                                                        |
+CSV --libs/csv--> linhas --movielist.service--> MovieRecord[] --load.service (transação)--> SQLite em memória
+                                                                                                    |
 GET /producers/intervals --> consulta LAG --> min/max --> JSON
 ```
 
-1. `createApp({ csvPath })` abre o banco em memória, cria o DDL, lê e carrega o CSV.
-2. Só depois da carga a fábrica retorna o app. Se o CSV falhar, o processo cai com erro claro, em vez de responder vazio.
+1. `await createApp({ csvPath, database })` abre o banco em memória (ou usa o recebido), cria o DDL, lê e carrega o CSV.
+2. Só depois da carga a promessa entrega o app. Se o CSV falhar, o processo cai com erro claro, em vez de responder vazio.
 3. A rota consulta o banco e devolve o formato do enunciado.
 
 ## Decisões de desenho
 
 | Tema | Decisão | Motivo |
 |---|---|---|
-| Fábrica `createApp` | Recebe `csvPath` e devolve o app já carregado | Cada teste usa um CSV diferente. Atende "outros CSVs" |
-| Parser | Roda no startup, é puro e separado da carga | Aderente ao requisito 2.1 do enunciado. Fácil de testar pela API |
+| Fábrica `createApp` | Assíncrona. Recebe `csvPath` e, opcionalmente, `database`, e entrega o app já carregado | Cada teste usa um CSV diferente. Atende "outros CSVs" |
+| Leitura do CSV | Roda no startup. Utilitário genérico em `libs/csv`, regras no serviço de `seed/`, separados da gravação | Aderente ao requisito 2.1 do enunciado. Fácil de testar pela API |
 | Dados prontos em JSON | Usados só como `expected.json` nos testes, não como seed | Seed estático ignoraria os outros CSVs da avaliação |
 | Cálculo | SQL, com `LAG(year) OVER (PARTITION BY producer ORDER BY year)` | Já validado no spike. Evita ordenar em TypeScript |
 | Empates | `MIN` e `MAX` sobre a CTE e filtro por igualdade | Traz todos os produtores empatados |
-| `libs/` | Infraestrutura genérica (`database`, `csv`), sem regra de negócio e sem HTTP | Isola o que pode ser trocado (ex.: `better-sqlite3`) e deixa claro o que é infraestrutura |
+| `libs/` | Somente utilitários genéricos, sem regra de negócio, domínio ou HTTP | A regra fica visível nos serviços, e o que pode ser trocado (ex.: `better-sqlite3`) fica isolado |
 | `api/` | Raiz da camada HTTP, com um `index.ts` agrupador e uma pasta por recurso | Marca onde as rotas começam. Rota nova é módulo novo, e o agrupador só ganha uma linha |
 | Módulo por recurso | `api/producers/` tem rotas, schemas e serviço juntos | Uma feature é uma pasta. Remover é apagar a pasta. Sem módulos vazios antes da hora |
 | Serviço no módulo | `intervals.service.ts` com a consulta e a regra de min/max | A rota só chama o serviço. Repositório e serviço ficam fundidos, pois o SQL já faz o trabalho |
-| Schema do banco | Centralizado em `libs/database` | As relações cruzam módulos (`movie_producer`). Separar por módulo geraria import circular |
-| Subrotas | Cada módulo exporta um `Hono`, montado com `app.route()` | Recurso novo ou rota aninhada não mexe nos outros módulos. Versão (`/v1`) é um `app.route('/v1', api)` |
+| Schema do banco | Centralizado em `database/`, fora de `libs/` por ser do domínio | As relações cruzam módulos (`movie_producer`). Separar por módulo geraria import circular |
+| Montagem dos módulos | Cada módulo exporta um `Hono`, montado com `app.route()` | Recurso novo não mexe nos outros módulos. Versão (`/v1`) é um `app.route('/v1', api)` |
 | Quando dividir | Um módulo só ganha `routes/`, `services/`, `schemas/` se passar de ~5 arquivos | Evita estrutura sem função |
-| `seed/` | Liga `libs/csv` a `libs/database` | Evita que uma lib dependa da outra |
+| `seed/` | Aplica as regras de entrada e grava no banco | Concentra a carga e evita regra dentro de `libs/` |
+| Relações | Filtros nas listas, sem sub-rotas | Cada formato de resposta fica em um só domínio |
+| Rota estática | `/producers/intervals` registrada antes de `/producers/{id}` | Senão `intervals` é tratado como id |
+| Filtro booleano | `winner` aceita só os textos `true` e `false` | `z.coerce.boolean` transforma `"false"` em `true` |
+| Erro de validação | Hook em cada instância que valida | O erro padrão do `@hono/zod-openapi` não segue `{ "message" }` |
+| Paginação de filmes | Paginar os filmes e depois buscar as relações em lote | Um `JOIN` direto quebra `limit` e `total`, e uma consulta por filme é desperdício |
+| Falha de banco em teste | O teste passa `database` a `createApp` e fecha a conexão depois da carga | Provoca um `500` real, sem mock e sem o teste importar o `node:sqlite` |
 | Contrato | Schema Zod da resposta, usado na rota e no OpenAPI | Uma única fonte para validação e documentação |
 | Consulta | Query builder do Drizzle (`$with`), não `db.all(sql)` | O SQL cru devolve arrays, não objetos |
 
-## API
+## API e modelo de dados
 
-| Verbo | URL | Resposta |
-|---|---|---|
-| GET | `/producers/intervals` | `200` com `{ min: [], max: [] }`. Listas vazias quando não há vencedores |
-| GET | `/docs` | Swagger UI |
-| GET | `/openapi.json` | Especificação OpenAPI |
-| qualquer | rota inexistente | `404` |
-
-REST nível 2 de Richardson: verbos e status codes corretos, recursos em URLs, sem HATEOAS.
-
-## Modelo de dados
-
-```
-movie(id, year, title, winner)
-producer(id, name UNIQUE)
-studio(id, name UNIQUE)
-movie_producer(movie_id, producer_id)   -- N:N, PK composta
-movie_studio(movie_id, studio_id)       -- N:N, PK composta
-```
-
-`studio` e `movie_studio` não são usados pelo endpoint. São o primeiro corte se o prazo apertar.
+Endpoints, parâmetros, respostas e requisitos do Swagger em [`api-contract.md`](api-contract.md). Tabelas e índices em [`database-schema.md`](database-schema.md).
 
 ## Tratamento de erros
 

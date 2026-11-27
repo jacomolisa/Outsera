@@ -24,6 +24,18 @@ Estudo das alternativas de stack e registro do porquê de cada escolha. Os outro
 | D5 | Drizzle ORM com `sqlite-proxy` e adaptador próprio | Ver "Débito técnico assumido" |
 | D6 | TypeORM descartado | Sem driver para `node:sqlite`. Os decorators exigem `emitDecoratorMetadata`, que o esbuild (tsx/vitest) não emite |
 
+## Ferramentas do projeto
+
+| Item | Escolha |
+|---|---|
+| Gerenciador de pacotes | npm, com o `package-lock.json` no git |
+| Módulos | ESM (`"type": "module"`) |
+| TypeScript | Modo `strict` |
+| Desenvolvimento | `tsx` |
+| Produção | `tsc` compila, e o `node` executa o resultado |
+| Scripts | `dev`, `build`, `start`, `test` e `typecheck` |
+| Versões | `drizzle-orm` com versão exata |
+
 ## Método
 
 Os candidatos foram avaliados em spikes descartáveis, fora do repositório, em Node 24.21 e com os mesmos dados. A restrição do enunciado (requisito 4.3) é um **SGBD embarcado em memória**. Isso descarta `Map` ou arrays (não são SGBD), Redis ou Memcached (serviços externos) e bancos de documentos abandonados (LokiJS, NeDB).

@@ -7,6 +7,15 @@ Registro curado de como a IA foi usada. Não é uma transcrição das conversas.
 - Claude Code (extensão VS Code), modelo Claude Sonnet 5.5.
 - Instruções do agente em `AGENTS.md`. O `CLAUDE.md` apenas o importa.
 
+## Onde estão os registros
+
+| Registro | O que mostra |
+|---|---|
+| Este documento | Sugestões da IA, o que foi decidido e por quê |
+| [`discovery/stack.md`](discovery/stack.md) | Alternativas de stack, testes feitos e motivo das escolhas |
+| [`tasks/`](tasks/) | Plano, decisões e andamento das subtasks de cada tarefa. É histórico de execução, não fonte da verdade |
+| `git log` | O que entrou em cada commit |
+
 ## Fluxo de trabalho
 
 1. Análise do enunciado e esclarecimento dos requisitos.
@@ -45,15 +54,16 @@ Registre aqui onde houve discordância, correção ou escolha própria.
 | Revisão: separação de nomes | Regra anterior (vírgula e ` and `) não tratava `, and` | Revisão da IA antes de codar. Regra reescrita, com expressão de referência e cenário 19 | O CSV tem esse formato, e o resultado do CSV atual não revelaria o erro |
 | Revisão: cabeçalho | Estrito ou mapeado por nome | Estrito, escolha do usuário | O enunciado fornece um formato único |
 | Revisão: ordem das tarefas | Testes concentrados no fim (T7) | Fixtures antes do parser e testes junto de cada subtask | O plano anterior conflitava com a regra de só marcar `done` após verificação |
-
-## Prompts relevantes
-
-Prompts da revisão pré-implementação. As decisões das etapas anteriores estão na tabela acima.
-
-| Prompt | Efeito |
-|---|---|
-| "analise este projeto" | A IA revisou documentos e CSV e apontou a falha do `, and`, o conflito na ordem das tarefas, regras sem cenário de teste e pendências do repositório e deste registro |
-| "resolvas estes pontos" | A IA perguntou sobre cabeçalho, commit e repositório remoto e depois corrigiu os documentos |
+| Ampliação: leitura das tabelas | A IA avisou que está fora do requisito 3.1, propôs endpoints por domínio e recomendou fazê-los depois do endpoint exigido | Ampliar, junto com a criação do backend | Escolha do usuário |
+| Ampliação: busca por texto | Não ter busca por nome ou título | Busca normalizada, sem diferenciar caixa e acentos | Escolha do usuário |
+| Ampliação: campo de busca | A IA testou o SQLite e comparou quatro opções. Recomendou colunas normalizadas, com busca por trecho | Aceito: `title_search` e `name_search` | O `lower()` e o `LIKE` do SQLite não igualaram texto com acento |
+| Ampliação: rotas | A IA listou rotas, sub-rotas e filtros possíveis e recomendou só filtros | Sem sub-rotas. As relações viram filtros | Escolha do usuário |
+| Swagger | Documentar a API com Swagger, sem critério definido | Documentação completa, com critérios no contrato da API | Pedido do usuário |
+| Ampliação: índice de estúdio | Não criar índice, pelo volume de dados | Criar `idx_movie_studio_studio` | Escolha do usuário. Uso do índice conferido com `EXPLAIN QUERY PLAN` |
+| Ampliação: paginação e estúdios | Paginar as listas e colapsar espaços nos nomes de estúdio | Aceito | Listas podem crescer com outros CSVs, e nomes iguais não devem se duplicar |
+| Histórico das tasks | Seguir a regra que tratava `docs/tasks/` como temporária. A IA alertou que ela não poderia ser apagada se servisse de registro | A pasta fica no repositório como histórico, sem ser fonte da verdade. Substitui o caráter temporário definido antes | Neste desafio, as tasks fazem parte do registro de uso de IA |
+| Revisão: plano antes do setup | A pedido do usuário, a IA achou um impasse entre subtasks, a ampliação travando a rota exigida e definições faltando (setup, testes e casos de entrada), cada uma com recomendação | Recomendações aceitas | O avaliador usa outros CSVs, e os testes precisam de comportamento definido antes de serem escritos |
+| Arquitetura: `libs/` | Parser com as regras de entrada em `libs/csv`. A IA apontou a contradição com "`libs/` sem regra de negócio" | `libs/` só com utilitários, e as regras em serviço que usa a lib. A IA aplicou o mesmo critério ao schema e ao DDL, que foram para `src/database/` | Correção do usuário |
 
 ## Validação do resultado
 

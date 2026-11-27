@@ -12,17 +12,9 @@ Resumo: Node >= 24, TypeScript, Hono, SQLite em memória via `node:sqlite` e Dri
 
 ## Modelo de dados
 
-```
-movie(id, year, title, winner)
-producer(id, name UNIQUE)
-studio(id, name UNIQUE)
-movie_producer(movie_id, producer_id)   -- N:N, PK composta
-movie_studio(movie_id, studio_id)       -- N:N, PK composta
-```
+Cinco tabelas: `movie`, `producer`, `studio`, `movie_producer` e `movie_studio`. Colunas, tipos, restrições, índices e diagrama: [`docs/database-schema.md`](../../database-schema.md).
 
-Colunas, tipos, restrições, índices e diagrama: [`docs/database-schema.md`](../../database-schema.md).
-
-`studio` e `movie_studio` não são usados pelo endpoint. Foram incluídos de propósito para demonstrar modelagem relacional e ficam fora do caminho crítico (ver "Escopo").
+`studio` e `movie_studio` não entram no cálculo dos intervalos. Foram incluídos para demonstrar modelagem relacional e são usados pelos endpoints de leitura.
 
 ## Abordagem
 
@@ -45,12 +37,30 @@ Colunas, tipos, restrições, índices e diagrama: [`docs/database-schema.md`](.
 - D13: **Regras de domínio fechadas** em [`docs/domain-rules.md`](../../domain-rules.md): ordem das listas (`previousWin`, `followingWin`, `producer`), mesmo produtor com dois intervalos empatados aparece duas vezes, mesmo ano gera intervalo 0, e CSV malformado falha no startup. CSV vazio ou só com cabeçalho dá listas vazias.
 - D14: **Contrato e configuração** em [`docs/api-contract.md`](../../api-contract.md): `PORT` padrão `3000`, erros no formato `{ "message": ... }`, `404` também para método não suportado.
 - D15: **Cenários de teste** com resultados calculados à mão em [`docs/test-scenarios.md`](../../test-scenarios.md).
-- D12: **Arquitetura:** camada HTTP em `src/api/` com `index.ts` agrupador e uma pasta por recurso (módulo), infraestrutura em `src/libs/`, carga em `src/seed/`. O parser do CSV roda no startup e os JSON de dados prontos servem só como `expected.json` dos testes. Detalhes em [`docs/architecture.md`](../../architecture.md).
+- D12: **Arquitetura:** camada HTTP em `src/api/` com `index.ts` agrupador e uma pasta por recurso (módulo), utilitários em `src/libs/`, carga em `src/seed/` (revisado por D19). O parser do CSV roda no startup e os JSON de dados prontos servem só como `expected.json` dos testes. Detalhes em [`docs/architecture.md`](../../architecture.md).
+
+- D19: **`libs/` é só de utilitários.** Regra de negócio fica em serviço, que usa as libs. `libs/csv` separa linhas e colunas, e `seed/movielist.service.ts` aplica as regras. Pelo mesmo critério, `schema.ts` e `ddl.ts` ficam em `src/database/`.
+- D20: **Ferramentas do setup:** ver "Ferramentas do projeto" em [`stack.md`](../../discovery/stack.md).
+- D21: **Definições para os testes:** ids, trechos das mensagens, número da linha, `createApp` assíncrono e injeção de `database` para o `500`.
+- D22: **Casos de entrada** (codificação, `year`, linhas em branco, aspas, parâmetros e configuração): em [`domain-rules.md`](../../domain-rules.md) e [`api-contract.md`](../../api-contract.md).
+- D23: **Ordem das tarefas:** a rota exigida fica pronta, testada e no Swagger antes da ampliação.
+
+## Ampliação: leitura de filmes, produtores e estúdios
+
+Feita junto com o backend. Endpoints, filtros e Swagger em [`docs/api-contract.md`](../../api-contract.md), busca e ordem em [`docs/domain-rules.md`](../../domain-rules.md), colunas e índice em [`docs/database-schema.md`](../../database-schema.md).
+
+- E1: desenvolvida junto, na mesma tarefa, depois da rota exigida (D23).
+- E2: sem sub-rotas. As relações são filtros das listas.
+- E3: paginação com `page` e `limit` (padrão 20, máximo 100).
+- E4: busca por trecho, normalizada, com `title_search` e `name_search` preenchidas na carga.
+- E5: índice `idx_movie_studio_studio`. Em Node 24.21, a busca por `studio_id` passou de `SCAN` para `SEARCH`.
+- E6: nomes de estúdio com espaços repetidos colapsados.
+- D18: Swagger completo, conforme o contrato. Cada rota é documentada na própria subtask.
 
 ## Escopo
 
-- **Dentro:** carga do CSV, endpoint de intervalos, Swagger, testes de integração, README.
-- **Fora do exigido, mas incluído por decisão (D4):** tabelas `studio` e `movie_studio`. Se o prazo apertar, são o primeiro corte e não bloqueiam nada.
+- **Dentro:** carga do CSV, endpoint de intervalos, leitura de filmes, produtores e estúdios, Swagger, testes de integração, README.
+- **Fora do exigido, mas incluído por decisão (D4, E1):** tabelas `studio` e `movie_studio` e os endpoints de leitura. Se o prazo apertar, o corte começa pelos endpoints de leitura (T12 e T15 a T17). `studio` não pode mais ser cortado sozinho, pois aparece na API.
 
 ## Casos de borda
 
@@ -66,9 +76,17 @@ Colunas, tipos, restrições, índices e diagrama: [`docs/database-schema.md`](.
 
 ## Riscos
 
+- A ampliação aumenta o código avaliado e não pode atrasar o endpoint exigido.
 - Divergência entre o schema TypeScript e o DDL (`CREATE TABLE`). Mitigação: um único lugar define o DDL e um teste de integração exercita as relações.
 - O avaliador pode usar um Node mais antigo. Mitigação: `engines`, e o README destaca o requisito.
 - Drizzle 0.x e adaptador próprio para `node:sqlite`: riscos e plano de saída em [`docs/discovery/stack.md`](../../discovery/stack.md).
+
+## A verificar na implementação
+
+Não testado. Cada item tem uma subtask responsável.
+
+- `HEAD` (T5): confirmar se o Hono o atende pela rota `GET`. Se sim, registrar no contrato como exceção ao `404`.
+- Swagger sem internet (T6): confirmar se o `@hono/swagger-ui` carrega a interface de uma CDN. Se sim, avisar no README.
 
 ## Decisões em aberto
 

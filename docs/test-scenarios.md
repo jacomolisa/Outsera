@@ -2,7 +2,7 @@
 
 Matriz dos testes de integração. Cada cenário tem um CSV e um resultado esperado **calculado à mão** a partir de [`domain-rules.md`](domain-rules.md), nunca gerado pelo código da aplicação. Isso evita que o teste e a implementação errem juntos.
 
-Somente testes de integração, com `vitest` e `app.request()`, sem abrir porta. Cada teste cria o seu app com `createApp({ csvPath })`.
+Somente testes de integração, com `vitest` e `app.request()`, sem abrir porta. Cada teste cria o seu app com `await createApp({ csvPath })`. A exceção é o cenário 34, que executa o `server.ts` em outro processo.
 
 ## Convenção de arquivos
 
@@ -10,6 +10,8 @@ Somente testes de integração, com `vitest` e `app.request()`, sem abrir porta.
 test/fixtures/<cenario>/movielist.csv
 test/fixtures/<cenario>/expected.json     # resposta esperada, ou { "error": "<trecho da mensagem>" } para falha de startup
 ```
+
+O trecho da mensagem de cada falha está em [`domain-rules.md`](domain-rules.md), "CSV inválido". Quando o cenário indica a linha, o trecho inclui o número.
 
 O cenário `challenge` usa direto `docs/challenge/Movielist.csv` e tem só o `expected.json`.
 
@@ -31,11 +33,11 @@ Nos exemplos abaixo, `min` e `max` seguem a ordem definida em `domain-rules.md`.
 | 10 | `multiple-producers` | `,` e ` and ` na mesma linha | Ver abaixo |
 | 11 | `nominees-ignored` | Indicações não contam | Ver abaixo |
 | 12 | `format-robustness` | BOM, CRLF, linha em branco, `YES`, espaços (inclusive no cabeçalho) | Ver abaixo |
-| 13 | `malformed-columns` | Linha com 4 colunas | Falha no startup, mensagem com o número da linha |
-| 14 | `malformed-year` | `year` igual a `abc` | Falha no startup, mensagem com o número da linha |
-| 15 | `missing-header-column` | Cabeçalho sem `winner` | Falha no startup |
-| 16 | (sem fixture) | `csvPath` inexistente | Falha no startup |
-| 17 | (sem fixture) | Rota inexistente e `POST` em `/producers/intervals` | `404` com `{ "message": ... }` |
+| 13 | `malformed-columns` | Linha com 4 colunas, na linha 2 | Falha no startup: `linha 2: esperadas 5 colunas` |
+| 14 | `malformed-year` | `year` igual a `abc`, na linha 2 | Falha no startup: `linha 2: year inválido` |
+| 15 | `missing-header-column` | Cabeçalho sem `winner` | Falha no startup: `cabeçalho inválido` |
+| 16 | (sem fixture) | `csvPath` inexistente | Falha no startup: `não foi possível ler o arquivo CSV` |
+| 17 | (sem fixture) | Rota inexistente e `POST` em `/producers/intervals` | `404` com `message` contendo `rota não encontrada` |
 | 18 | (sem fixture) | `GET /openapi.json` e `GET /docs` | `200`, e o OpenAPI descreve `/producers/intervals` |
 | 19 | `oxford-comma` | `, and`, `,and` e nomes que contêm `and` | Ver abaixo |
 | 20 | `names-dedup-case` | Nome repetido na linha e diferença de caixa | Ver abaixo |
@@ -43,8 +45,17 @@ Nos exemplos abaixo, `min` e `max` seguem a ordem definida em `domain-rules.md`.
 | 22 | `empty-producers` | Vencedor sem produtor | Ver abaixo |
 | 23 | `name-order` | Desempate por nome em comparação simples | Ver abaixo |
 | 24 | (usa `ties` e `three-wins`) | `CSV_PATH` é lida, e o parâmetro `csvPath` tem precedência | Com `CSV_PATH` em `ties`, `createApp()` responde o esperado de `ties`. Com `csvPath` em `three-wins`, o de `three-wins` |
-| 25 | `header-wrong-order` | Cabeçalho com `title;year` trocados | Falha no startup |
-| 26 | `header-extra-column` | Cabeçalho e linhas com uma sexta coluna | Falha no startup |
+| 25 | `header-wrong-order` | Cabeçalho com `title;year` trocados | Falha no startup: `cabeçalho inválido` |
+| 26 | `header-extra-column` | Cabeçalho e linhas com uma sexta coluna | Falha no startup: `cabeçalho inválido` |
+| 27 | `invalid-encoding` | Arquivo em Latin-1, com `é` em um nome | Falha no startup: `o arquivo CSV não está em UTF-8` |
+| 28 | `year-empty`, `year-negative`, `year-decimal`, `year-exponent`, `year-unsafe` | `year` vazio, `-1990`, `1990.0`, `1e3` e `9007199254740992`, cada um na linha 2 de um arquivo | Cada um falha no startup: `linha 2: year inválido` |
+| 29 | `blank-lines-and-quotes` | Linhas em branco antes do cabeçalho e no meio, `title` vazio e aspas | Ver abaixo |
+| 30 | `only-blank-lines` | Arquivo só com linhas em branco e com espaços | `200`, `min` e `max` vazios |
+| 31 | `empty-fields-line` | Linha `;;;;` na linha 2 | Falha no startup: `linha 2: year inválido` |
+| 32 | `line-number-with-blanks` | Linha 1 em branco, cabeçalho na 2, linha válida na 3, em branco na 4 e linha com 4 colunas na 5 | Falha no startup: `linha 5: esperadas 5 colunas` |
+| 33 | (usa `challenge`) | Falha de banco: `database` passado a `createApp` e fechado depois da carga | `500` com `message` contendo `erro interno`, sem stack trace no corpo |
+| 34 | (sem fixture) | `server.ts` com `PORT=abc`, `PORT=0` e `PORT=70000` | O processo termina com código diferente de zero: `PORT inválida` |
+| 35 | (usa `challenge`) | `CSV_PATH` vazia | Mesmo resultado do cenário 1 |
 
 Os cenários 2 a 5 usam o mesmo formato de resposta, `{ "min": [], "max": [] }`.
 
@@ -307,6 +318,28 @@ Os dois têm o mesmo intervalo e os mesmos anos. Na comparação simples, maiús
     { "producer": "Zed", "interval": 5, "previousWin": 1990, "followingWin": 1995 },
     { "producer": "ann", "interval": 5, "previousWin": 1990, "followingWin": 1995 }
   ]
+}
+```
+
+### 29. `blank-lines-and-quotes`
+
+A primeira linha é vazia, a segunda tem só espaços (`·` representa um espaço), e há outra linha só com espaços entre os dados:
+
+```csv
+
+···
+year;title;studios;producers;winner
+1990;;S;P;yes
+··
+2000;"Film B";S;P;yes
+```
+
+P gera 10.
+
+```json
+{
+  "min": [{ "producer": "P", "interval": 10, "previousWin": 1990, "followingWin": 2000 }],
+  "max": [{ "producer": "P", "interval": 10, "previousWin": 1990, "followingWin": 2000 }]
 }
 ```
 

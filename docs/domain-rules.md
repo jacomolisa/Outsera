@@ -6,18 +6,20 @@ Origem: enunciado em `docs/challenge/Avaliacao Outsera - Back-End.md`. Os dados 
 
 ## Entrada: o CSV
 
-- Separador `;`, sem campos entre aspas (o CSV do desafio não usa aspas).
+- Codificação UTF-8. Um arquivo com bytes inválidos em UTF-8 é um CSV inválido, em vez de ser aceito com caracteres corrompidos.
+- Separador `;`. Aspas são texto comum: não há campos entre aspas, e um `;` entre aspas continua separando colunas.
 - Cabeçalho obrigatório e estrito: exatamente `year;title;studios;producers;winner`, nesta ordem, em minúsculas. O BOM e os espaços nas pontas de cada nome são ignorados. Coluna ausente, extra, renomeada ou fora de ordem torna o CSV inválido.
 - Pode ter BOM no início, finais de linha `\n` ou `\r\n` e linhas em branco. Tudo isso é aceito.
+- Linha em branco é a vazia ou só com espaços. É ignorada em qualquer posição, inclusive antes do cabeçalho. O cabeçalho é a primeira linha que não está em branco.
 - Cada linha de dados tem exatamente 5 colunas.
 
 ### Campos
 
 | Campo | Regra |
 |---|---|
-| `year` | Inteiro. Espaços nas pontas são removidos |
-| `title` | Texto. Espaços nas pontas são removidos |
-| `studios` | Lista separada por `,`. Nomes vazios são descartados |
+| `year` | Espaços nas pontas são removidos. Depois disso, só dígitos (`0` a `9`), com valor até o maior inteiro seguro (9007199254740991). Vazio, negativo, `1990.0` e `1e3` são inválidos |
+| `title` | Texto. Espaços nas pontas são removidos. Pode ficar vazio |
+| `studios` | Lista separada por `,`. Cada nome tem os espaços das pontas removidos e os repetidos no meio colapsados em um. Nomes vazios são descartados. O mesmo nome repetido na linha conta uma vez, e a comparação diferencia maiúsculas de minúsculas |
 | `producers` | Lista separada por `,` e pela palavra `and` (ver "Separação de produtores"). Nomes vazios são descartados. Pode ficar vazia |
 | `winner` | `yes`, sem diferenciar maiúsculas de minúsculas e ignorando espaços, é vencedor. Vazio ou qualquer outro valor é indicado, não vencedor |
 
@@ -35,14 +37,27 @@ Origem: enunciado em `docs/challenge/Avaliacao Outsera - Back-End.md`. Os dados 
 
 ### CSV inválido
 
-A aplicação **falha no startup** com uma mensagem que diz o motivo e, quando couber, o número da linha. Não responde com dados parciais. Casos:
+A aplicação **falha no startup** com uma mensagem em português que diz o motivo e, quando couber, o número da linha. Não responde com dados parciais. A mensagem contém o trecho abaixo, que é o conferido pelos testes. `N` é o número da linha.
 
-- Arquivo inexistente ou ilegível.
-- Cabeçalho diferente do definido em "Entrada: o CSV".
-- Linha de dados com número de colunas diferente de 5.
-- `year` que não seja um inteiro.
+| Caso | Trecho da mensagem |
+|---|---|
+| Arquivo inexistente ou ilegível | `não foi possível ler o arquivo CSV` |
+| Arquivo que não está em UTF-8 | `o arquivo CSV não está em UTF-8` |
+| Cabeçalho diferente do definido em "Entrada: o CSV" | `cabeçalho inválido` |
+| Linha de dados com número de colunas diferente de 5 | `linha N: esperadas 5 colunas` |
+| `year` inválido (ver "Campos") | `linha N: year inválido` |
 
-Não são erros, e são tratados como dados vazios: arquivo com zero bytes, arquivo só com o cabeçalho e linhas em branco.
+- `N` é a linha física do arquivo, a partir de 1, contando o cabeçalho e as linhas em branco. Sem linhas em branco antes, o cabeçalho é a linha 1.
+- A linha `;;;;` não está em branco: tem 5 colunas e `year` vazio, então é inválida.
+
+Não são erros, e são tratados como dados vazios: arquivo com zero bytes, arquivo só com linhas em branco e arquivo só com o cabeçalho.
+
+### Ids
+
+Os ids de filmes, produtores e estúdios começam em 1 e são sequenciais em cada tabela.
+
+- **Filmes:** na ordem das linhas de dados do arquivo.
+- **Produtores e estúdios:** na ordem da primeira aparição do nome, percorrendo as linhas do arquivo e, dentro de cada linha, os nomes da esquerda para a direita. Um nome repetido não consome id.
 
 ## Cálculo dos intervalos
 
@@ -82,6 +97,30 @@ Conferido por um cálculo independente sobre `docs/challenge/Movielist.csv` (42 
 ```
 
 Este valor vale **somente** para o CSV atual. A implementação não pode conhecê-lo.
+
+## Consultas de filmes, produtores e estúdios
+
+Valem para as listas de [`api-contract.md`](api-contract.md).
+
+### Busca normalizada
+
+Usada em `title` e `name`. O mesmo tratamento é aplicado ao dado, na carga, e ao termo buscado:
+
+1. Decomposição Unicode NFD e remoção das marcas (`\p{M}`), o que tira os acentos.
+2. Minúsculas.
+3. Espaços repetidos colapsados em um e pontas removidas.
+
+- A busca encontra o termo em qualquer posição: `offe` e `JOFFE` encontram `Roland Joffé`.
+- Nenhum caractere é curinga: `%` e `_` são texto comum.
+- Termo vazio depois de normalizado é inválido.
+- A normalização serve só à busca. As respostas trazem o texto original, e a identidade dos nomes não muda: `Ann` e `ann` continuam produtores diferentes, e a busca `ann` encontra os dois.
+- **Limitação aceita:** letras sem decomposição, como `ł`, `ø`, `æ` e `ß`, não são convertidas.
+
+### Ordem
+
+- Filmes: `year`, depois `title`, depois `id`.
+- Produtores e estúdios: `name`, em comparação simples de texto.
+- Produtores e estúdios dentro de um filme: `name`.
 
 ## O que está fora do escopo
 

@@ -1,6 +1,6 @@
 # Schema do banco de dados
 
-Documentação das tabelas do SQLite em memória. A definição no código fica em `src/libs/database/schema.ts` (Drizzle) e o DDL em `src/libs/database/ddl.ts`. Este documento é a referência: se o schema mudar, atualize os três.
+Documentação das tabelas do SQLite em memória. A definição no código fica em `src/database/schema.ts` (Drizzle) e o DDL em `src/database/ddl.ts`. Este documento é a referência: se o schema mudar, atualize os três.
 
 Contexto: [`docs/architecture.md`](architecture.md) (onde cada arquivo fica) e [`docs/discovery/stack.md`](discovery/stack.md) (por que SQLite e Drizzle).
 
@@ -17,15 +17,18 @@ erDiagram
         integer id PK
         integer year
         text title
+        text title_search
         integer winner
     }
     producer {
         integer id PK
         text name UK
+        text name_search
     }
     studio {
         integer id PK
         text name UK
+        text name_search
     }
     movie_producer {
         integer movie_id PK, FK
@@ -50,6 +53,7 @@ Uma linha por linha do CSV.
 | `id` | INTEGER | PK, autoincremento | gerado |
 | `year` | INTEGER | NOT NULL | coluna `year` |
 | `title` | TEXT | NOT NULL | coluna `title` |
+| `title_search` | TEXT | NOT NULL | `title` normalizado (ver "Colunas de busca") |
 | `winner` | INTEGER | NOT NULL, DEFAULT 0, CHECK (`winner` IN (0, 1)) | coluna `winner`: `yes` (sem diferenciar caixa) vira 1. Vazio ou qualquer outro valor vira 0 |
 
 Sem restrição de unicidade: o mesmo título pode aparecer em anos diferentes, e duas linhas iguais no CSV são dois registros.
@@ -60,6 +64,7 @@ Sem restrição de unicidade: o mesmo título pode aparecer em anos diferentes, 
 |---|---|---|---|
 | `id` | INTEGER | PK, autoincremento | gerado |
 | `name` | TEXT | NOT NULL, UNIQUE | coluna `producers`, separada conforme "Separação de produtores" em [`domain-rules.md`](domain-rules.md) |
+| `name_search` | TEXT | NOT NULL | `name` normalizado |
 
 A unicidade diferencia maiúsculas de minúsculas. Nomes escritos de forma diferente são produtores diferentes (limitação aceita, ver "Separação de produtores" em [`domain-rules.md`](domain-rules.md)).
 
@@ -68,9 +73,10 @@ A unicidade diferencia maiúsculas de minúsculas. Nomes escritos de forma difer
 | Coluna | Tipo | Restrições | Origem no CSV |
 |---|---|---|---|
 | `id` | INTEGER | PK, autoincremento | gerado |
-| `name` | TEXT | NOT NULL, UNIQUE | coluna `studios`, separada por `,`, com espaços removidos |
+| `name` | TEXT | NOT NULL, UNIQUE | coluna `studios`, separada por `,`, com espaços das pontas removidos e repetidos colapsados |
+| `name_search` | TEXT | NOT NULL | `name` normalizado |
 
-Fora do exigido pelo desafio, incluída por decisão de modelagem (D4 em [`stack.md`](discovery/stack.md)). Não é usada pelo endpoint.
+Fora do exigido pelo desafio, incluída por decisão de modelagem (D4 em [`stack.md`](discovery/stack.md)). É usada pelos endpoints de filmes, produtores e estúdios, e não pelo de intervalos.
 
 ### `movie_producer`
 
@@ -96,9 +102,24 @@ PK composta (`movie_id`, `studio_id`). Fora do exigido, pelo mesmo motivo de `st
 |---|---|---|---|
 | PK (implícito) | `movie_producer` | `movie_id`, `producer_id` | Busca dos produtores de um filme |
 | `idx_movie_producer_producer` | `movie_producer` | `producer_id` | Busca dos filmes de um produtor, usada no `PARTITION BY` do cálculo de intervalos |
+| PK (implícito) | `movie_studio` | `movie_id`, `studio_id` | Busca dos estúdios de um filme |
+| `idx_movie_studio_studio` | `movie_studio` | `studio_id` | Busca dos filmes de um estúdio (filtro `studioId`) |
 | `idx_movie_winner_year` | `movie` | `winner`, `year` | Filtro `winner = 1` e ordenação por ano |
 
 Com ~200 linhas os índices não mudam o tempo de resposta. Ficam para que a consulta continue correta e rápida com CSVs maiores.
+
+## Geração dos ids
+
+Os ids começam em 1 e são atribuídos na carga, conforme "Ids" em [`domain-rules.md`](domain-rules.md).
+
+## Colunas de busca
+
+`movie.title_search`, `producer.name_search` e `studio.name_search` são preenchidas na carga, com a normalização de "Busca normalizada" em [`domain-rules.md`](domain-rules.md). São internas e não aparecem nas respostas.
+
+- Sem `UNIQUE`: nomes diferentes podem ter o mesmo texto normalizado.
+- A consulta usa `instr(coluna, termo) > 0`, em que `%` e `_` não têm significado especial.
+- Sem índice: a busca por trecho percorre a tabela mesmo com índice.
+- A normalização fica em TypeScript porque o `lower()` e o `LIKE` do SQLite, como testado, só ignoram caixa em ASCII e não ignoram acentos.
 
 ## Integridade
 
