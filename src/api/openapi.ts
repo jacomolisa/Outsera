@@ -21,6 +21,7 @@ const API_DESCRIPTION = [
 const TAGS = [
   { name: 'Producers', description: 'Produtores e os intervalos entre os seus prêmios.' },
   { name: 'Movies', description: 'Filmes indicados e vencedores da categoria Pior Filme.' },
+  { name: 'Studios', description: 'Estúdios responsáveis pelos filmes.' },
 ];
 
 export function registerDocs(api: OpenAPIHono): void {
