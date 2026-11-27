@@ -13,7 +13,7 @@ const API_DESCRIPTION = [
   '',
   '**Somente leitura:** a API não altera os dados e não exige autenticação.',
   '',
-  '**Paginação:** as listas aceitam `page` (padrão 1) e `limit` (padrão 20, máximo 100) e respondem `{ data, page, limit, total }`. Uma página além do fim vem vazia.',
+  '**Paginação:** as listas aceitam `page` (padrão 1) e `limit` (padrão 20, máximo 100) e respondem `{ data, page, limit, total, nextPage }`. `nextPage` é o número da próxima página, ou `null` quando não há. Uma página além do fim vem vazia.',
   '',
   '**Erros:** toda resposta de erro tem o formato `{ "message": "texto legível" }`. Rota ou método não registrado responde `404`.',
 ].join('\n');

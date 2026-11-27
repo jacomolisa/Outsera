@@ -79,7 +79,13 @@ describe('cenário 54: o OpenAPI cumpre o contrato', () => {
     for (const tag of spec.tags) expect(tag.description).toBeTruthy();
   });
 
-  it.each(CONTRACT)('$path: operação, parâmetros e respostas', ({ path, tag, query, statuses }) => {
+  it.each(['MovieList', 'ProducerList', 'StudioList'])('a descrição geral cita o envelope de %s', (name) => {
+    const fields = Object.keys(spec.components.schemas[name].properties);
+
+    expect(spec.info.description).toContain(`\`{ ${fields.join(', ')} }\``);
+  });
+
+  it.each(CONTRACT)('$path: operação, parâmetros e respostas',({ path, tag, query, statuses }) => {
     const operation = spec.paths[path].get;
     expect(operation.tags).toEqual([tag]);
     expect(operation.summary).toBeTruthy();

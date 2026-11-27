@@ -65,12 +65,14 @@ Registre aqui onde houve discordância, correção ou escolha própria.
 | Revisão: plano antes do setup | A pedido do usuário, a IA achou um impasse entre subtasks, a ampliação travando a rota exigida e definições faltando (setup, testes e casos de entrada), cada uma com recomendação | Recomendações aceitas | O avaliador usa outros CSVs, e os testes precisam de comportamento definido antes de serem escritos |
 | Paginação: próxima página | O usuário pediu a informação nas listas. A IA apontou que uma URL conflita com "sem HATEOAS" e recomendou o número da página | `nextPage` com o número da próxima página, ou `null` | Escolha do usuário. Mantém o contrato sem links |
 | Arquitetura: `libs/` | Parser com as regras de entrada em `libs/csv`. A IA apontou a contradição com "`libs/` sem regra de negócio" | `libs/` só com utilitários, e as regras em serviço que usa a lib. A IA aplicou o mesmo critério ao schema e ao DDL, que foram para `src/database/` | Correção do usuário |
+| Avaliação final: documentação | A pedido do usuário, a IA avaliou o projeto contra o enunciado e achou a descrição geral do Swagger sem o `nextPage` | Texto corrigido, e o cenário 54 passou a conferir o envelope das listas. O teste falhou antes da correção | O teste anterior só conferia se os temas apareciam na descrição |
+| Avaliação final: registro de IA | Incluir uma lista curta de prompts | Sem lista de prompts | Escolha do usuário |
 
 ## Implementação
 
 O usuário pediu que o agente analisasse o plano e executasse as tarefas até o final. O agente implementou as subtasks T1 a T10 e T12, T13 e T15 a T17, com um commit por task, em uma branch separada da `main`. A publicação (T11) ficou para o usuário autorizar.
 
-Os ajustes abaixo foram feitos pelo agente durante a implementação, sem consulta prévia. Nenhum muda uma regra de negócio, e todos estão sujeitos à revisão do usuário.
+Os ajustes abaixo foram feitos pelo agente durante a implementação, sem consulta prévia. Nenhum muda uma regra de negócio. Depois, o usuário informou que os revisou e aceita.
 
 | Tema | O que foi feito | Motivo |
 |---|---|---|
@@ -82,11 +84,13 @@ Os ajustes abaixo foram feitos pelo agente durante a implementação, sem consul
 
 ## Validação do resultado
 
-- **Testes de integração:** 196 testes passando. A instalação limpa com `npm ci` foi conferida antes da inclusão de `nextPage`, com 180 testes. Todos os cenários da matriz têm teste. Os resultados esperados foram escritos antes da implementação correspondente, a partir das regras.
+- **Testes de integração:** 199 testes passando. A instalação limpa com `npm ci` foi conferida antes da inclusão de `nextPage`, com 180 testes. Todos os cenários da matriz têm teste. Os resultados esperados foram escritos antes da implementação correspondente, a partir das regras.
 - **Contrato:** o cenário 54 compara o OpenAPI gerado com as rotas, os parâmetros e os status do contrato.
 - **Volume:** um script temporário, fora do repositório, gerou CSVs de 206, 10 mil e 100 mil linhas. Nos três, `min` e `max` bateram com um cálculo independente em memória. Com 100 mil linhas, a carga levou cerca de 7 s e o endpoint de intervalos, cerca de 0,7 s, na máquina de desenvolvimento.
 - **Execução real:** `npm run dev` e `npm run build` com `npm start` responderam por HTTP. Porta ocupada e CSV inexistente encerraram o processo com código 1 e mensagem clara.
-- **Não conferido:** a renderização do Swagger UI em um navegador (foram conferidos o HTML e o `openapi.json`) e a execução em outros sistemas operacionais.
+- **Swagger UI:** o agente conferiu o HTML e o `openapi.json`. A abertura em um navegador foi feita pelo usuário.
+- **Linux, em Docker:** a pedido do usuário, o agente testou o commit com `nextPage` a partir de uma cópia só dos arquivos versionados. Em `node:24-slim` (Node 24.22.3), passaram `npm ci`, a checagem de tipos, os 196 testes e o build. A aplicação compilada respondeu por HTTP, e um CSV inexistente a encerrou com código 1. Em `node:22-slim`, `npm start` recusou a versão com mensagem clara e código 1. O `npm run dev` mostrou a mesma mensagem, mas o modo de observação continuou aberto.
+- **Não conferido:** a execução em macOS.
 
 Antes da implementação foi conferido:
 
