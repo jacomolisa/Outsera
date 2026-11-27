@@ -22,8 +22,18 @@ describe('lista e detalhe de produtores', () => {
   it('cenário 45: paginação', async () => {
     expect(await getJson(app, '/producers?limit=2&page=3')).toEqual({
       status: 200,
-      body: { data: expected.producers.slice(4), page: 3, limit: 2, total: 5 },
+      body: { data: expected.producers.slice(4), page: 3, limit: 2, total: 5, nextPage: null },
     });
+  });
+
+  it.each([
+    ['limit=2', 2],
+    ['limit=2&page=2', 3],
+    ['limit=5', null],
+    ['limit=2&page=4', null],
+    ['name=zzz', null],
+  ])('cenário 55: ?%s', async (query, nextPage) => {
+    expect((await getJson(app, `/producers?${query}`)).body.nextPage).toBe(nextPage);
   });
 
   it.each([1, 2, 3, 4, 5])('cenário 45: produtor %i', async (id) => {

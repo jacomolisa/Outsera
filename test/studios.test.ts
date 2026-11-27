@@ -22,8 +22,18 @@ describe('lista e detalhe de estúdios', () => {
   it('cenário 49: paginação', async () => {
     expect(await getJson(app, '/studios?limit=3&page=2')).toEqual({
       status: 200,
-      body: { data: expected.studios.slice(3), page: 2, limit: 3, total: 4 },
+      body: { data: expected.studios.slice(3), page: 2, limit: 3, total: 4, nextPage: null },
     });
+  });
+
+  it.each([
+    ['limit=3', 2],
+    ['limit=2', 2],
+    ['limit=4', null],
+    ['limit=3&page=3', null],
+    ['name=zzz', null],
+  ])('cenário 55: ?%s', async (query, nextPage) => {
+    expect((await getJson(app, `/studios?${query}`)).body.nextPage).toBe(nextPage);
   });
 
   it.each([1, 2, 3, 4])('cenário 49: estúdio %i', async (id) => {

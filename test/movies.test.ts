@@ -40,17 +40,28 @@ describe('lista e detalhe de filmes', () => {
   });
 
   it.each([
-    ['limit=2', 1, 2, expected.movies.slice(0, 2)],
-    ['limit=2&page=2', 2, 2, expected.movies.slice(2, 4)],
-    ['limit=4&page=2', 2, 4, expected.movies.slice(4)],
-    ['limit=100', 1, 100, expected.movies],
-    ['page=2', 2, 20, []],
-    ['page=9007199254740991&limit=100', 9007199254740991, 100, []],
-  ])('cenário 41: ?%s', async (query, page, limit, data) => {
+    ['limit=2', 1, 2, expected.movies.slice(0, 2), 2],
+    ['limit=2&page=2', 2, 2, expected.movies.slice(2, 4), 3],
+    ['limit=4&page=2', 2, 4, expected.movies.slice(4), null],
+    ['limit=100', 1, 100, expected.movies, null],
+    ['page=2', 2, 20, [], null],
+    ['page=9007199254740991&limit=100', 9007199254740991, 100, [], null],
+  ])('cenário 41: ?%s', async (query, page, limit, data, nextPage) => {
     expect(await getJson(app, `/movies?${query}`)).toEqual({
       status: 200,
-      body: { data, page, limit, total: 6 },
+      body: { data, page, limit, total: 6, nextPage },
     });
+  });
+
+  it.each([
+    ['limit=5', 2],
+    ['limit=5&page=2', null],
+    ['limit=2&page=3', null],
+    ['limit=6', null],
+    ['limit=2&page=4', null],
+    ['producerId=999', null],
+  ])('cenário 55: ?%s', async (query, nextPage) => {
+    expect((await getJson(app, `/movies?${query}`)).body.nextPage).toBe(nextPage);
   });
 });
 

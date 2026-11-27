@@ -63,6 +63,7 @@ Registre aqui onde houve discordância, correção ou escolha própria.
 | Ampliação: paginação e estúdios | Paginar as listas e colapsar espaços nos nomes de estúdio | Aceito | Listas podem crescer com outros CSVs, e nomes iguais não devem se duplicar |
 | Histórico das tasks | Seguir a regra que tratava `docs/tasks/` como temporária. A IA alertou que ela não poderia ser apagada se servisse de registro | A pasta fica no repositório como histórico, sem ser fonte da verdade. Substitui o caráter temporário definido antes | Neste desafio, as tasks fazem parte do registro de uso de IA |
 | Revisão: plano antes do setup | A pedido do usuário, a IA achou um impasse entre subtasks, a ampliação travando a rota exigida e definições faltando (setup, testes e casos de entrada), cada uma com recomendação | Recomendações aceitas | O avaliador usa outros CSVs, e os testes precisam de comportamento definido antes de serem escritos |
+| Paginação: próxima página | O usuário pediu a informação nas listas. A IA apontou que uma URL conflita com "sem HATEOAS" e recomendou o número da página | `nextPage` com o número da próxima página, ou `null` | Escolha do usuário. Mantém o contrato sem links |
 | Arquitetura: `libs/` | Parser com as regras de entrada em `libs/csv`. A IA apontou a contradição com "`libs/` sem regra de negócio" | `libs/` só com utilitários, e as regras em serviço que usa a lib. A IA aplicou o mesmo critério ao schema e ao DDL, que foram para `src/database/` | Correção do usuário |
 
 ## Implementação
@@ -81,7 +82,7 @@ Os ajustes abaixo foram feitos pelo agente durante a implementação, sem consul
 
 ## Validação do resultado
 
-- **Testes de integração:** 180 testes passando, inclusive depois de uma instalação limpa com `npm ci`. Todos os cenários da matriz têm teste. Os resultados esperados foram escritos antes da implementação correspondente, a partir das regras.
+- **Testes de integração:** 196 testes passando. A instalação limpa com `npm ci` foi conferida antes da inclusão de `nextPage`, com 180 testes. Todos os cenários da matriz têm teste. Os resultados esperados foram escritos antes da implementação correspondente, a partir das regras.
 - **Contrato:** o cenário 54 compara o OpenAPI gerado com as rotas, os parâmetros e os status do contrato.
 - **Volume:** um script temporário, fora do repositório, gerou CSVs de 206, 10 mil e 100 mil linhas. Nos três, `min` e `max` bateram com um cálculo independente em memória. Com 100 mil linhas, a carga levou cerca de 7 s e o endpoint de intervalos, cerca de 0,7 s, na máquina de desenvolvimento.
 - **Execução real:** `npm run dev` e `npm run build` com `npm start` responderam por HTTP. Porta ocupada e CSV inexistente encerraram o processo com código 1 e mensagem clara.

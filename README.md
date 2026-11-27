@@ -92,7 +92,7 @@ Resposta com o CSV do desafio:
 | GET | `/docs` | Swagger UI |
 | GET | `/openapi.json` | Especificação OpenAPI |
 
-Somente `/producers/intervals` é exigido pelo desafio. Os demais foram incluídos por decisão, para consultar os dados carregados. As listas aceitam `page` e `limit` (padrão 20, máximo 100). As buscas por `title` e `name` ignoram maiúsculas, acentos e espaços repetidos. Parâmetros, respostas e erros estão em [`docs/api-contract.md`](docs/api-contract.md).
+Somente `/producers/intervals` é exigido pelo desafio. Os demais foram incluídos por decisão, para consultar os dados carregados. As listas aceitam `page` e `limit` (padrão 20, máximo 100) e informam em `nextPage` o número da próxima página, ou `null` quando não há. As buscas por `title` e `name` ignoram maiúsculas, acentos e espaços repetidos. Parâmetros, respostas e erros estão em [`docs/api-contract.md`](docs/api-contract.md).
 
 > A página `/docs` carrega a interface do Swagger UI de uma CDN (jsdelivr), então **precisa de acesso à internet**. A API, o `/openapi.json` e os testes funcionam sem internet.
 

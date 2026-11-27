@@ -2,7 +2,7 @@
 import { and, asc, count, eq, inArray } from 'drizzle-orm';
 import { movieProducer, movieStudio, producer } from '../../database/schema.js';
 import type { Db } from '../../libs/database/sqlite-adapter.js';
-import { offsetOf } from '../../shared/pagination.js';
+import { offsetOf, pageOf } from '../../shared/pagination.js';
 import { contains } from '../../shared/search.js';
 import type { ProducerQuery } from './producers.schemas.js';
 
@@ -21,7 +21,7 @@ export async function listProducers(db: Db, query: ProducerQuery) {
       .offset(offsetOf(query)),
   ]);
 
-  return { data, page: query.page, limit: query.limit, total: counted[0]?.total ?? 0 };
+  return pageOf(data, query, counted[0]?.total ?? 0);
 }
 
 export async function findProducer(db: Db, id: number) {

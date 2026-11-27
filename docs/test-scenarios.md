@@ -73,8 +73,9 @@ Nos exemplos abaixo, `min` e `max` seguem a ordem definida em `domain-rules.md`.
 | 50 | `catalog` | Filtros `name` e `producerId` de `/studios` | `studioQueries` |
 | 51 | `catalog` | `/studios` com parâmetro inválido | `400` com `parâmetro inválido: <nome>` |
 | 52 | (usa `catalog`) | Falha de banco nas listas e nos detalhes | `500` com `erro interno` |
-| 53 | (usa `empty-file`) | Listas com a base vazia | `200`, `data` vazio e `total` 0 |
+| 53 | (usa `empty-file`) | Listas com a base vazia | `200`, `data` vazio, `total` 0 e `nextPage` `null` |
 | 54 | (sem fixture) | O OpenAPI cumpre "Endpoints" e "Documentação no Swagger" do contrato | Rotas, parâmetros, status, tags, descrições, exemplos e schemas nomeados |
+| 55 | `catalog` | `nextPage` nas três listas: página intermediária, última (cheia ou não), única, além do fim e filtro sem resultado | `page + 1` quando há mais itens. Senão, `null` |
 
 Os cenários 2 a 5 usam o mesmo formato de resposta, `{ "min": [], "max": [] }`.
 

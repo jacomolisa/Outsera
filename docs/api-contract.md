@@ -70,10 +70,10 @@ Produtor e estúdio, na lista e no detalhe: `{ "id": 1, "name": "Allan Carr" }`.
 Envelope das listas, sem links (sem HATEOAS):
 
 ```json
-{ "data": [], "page": 1, "limit": 20, "total": 0 }
+{ "data": [], "page": 1, "limit": 20, "total": 0, "nextPage": null }
 ```
 
-`total` é a quantidade de itens que atendem aos filtros, antes da paginação. Filme sem produtor ou sem estúdio traz lista vazia. Os ids seguem a carga do CSV e só são estáveis para o mesmo arquivo.
+`total` é a quantidade de itens que atendem aos filtros, antes da paginação. `nextPage` é o número da próxima página (`page + 1`) quando `page * limit` é menor que `total`. Senão, é `null`: na última página, além do fim e com a lista vazia. É um número, e não um link: para buscar a próxima página, o cliente repete a requisição com os mesmos filtros e `limit`. Filme sem produtor ou sem estúdio traz lista vazia. Os ids seguem a carga do CSV e só são estáveis para o mesmo arquivo.
 
 ### Parâmetros
 
@@ -105,7 +105,7 @@ Um inteiro, aqui, é escrito só com dígitos (`0` a `9`) e vai até o maior int
 | `title` ou `name` vazio depois de normalizado | `400` |
 | `{id}` válido, mas inexistente | `404` |
 | Filtro sem resultado, inclusive `producerId` ou `studioId` inexistente | `200`, `data` vazio |
-| Página além do fim | `200`, `data` vazio, `total` correto |
+| Página além do fim | `200`, `data` vazio, `total` correto, `nextPage` `null` |
 | Parâmetro de consulta desconhecido | ignorado |
 
 ## Documentação no Swagger

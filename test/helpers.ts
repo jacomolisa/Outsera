@@ -17,7 +17,7 @@ export async function getJson(app: { request: (path: string) => Response | Promi
 
 /** Envelope esperado de uma lista que cabe na primeira página. */
 export function listOf(items: unknown[]) {
-  return { data: items, page: 1, limit: 20, total: items.length };
+  return { data: items, page: 1, limit: 20, total: items.length, nextPage: null };
 }
 
 export function idsOf(body: { data: { id: number }[] }): number[] {

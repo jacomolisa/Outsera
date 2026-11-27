@@ -35,7 +35,7 @@ const listRoute = createRoute({
     200: {
       description: 'Página de filmes.',
       content: {
-        'application/json': { schema: movieListSchema, example: { data: [movieExample], page: 1, limit: 20, total: 1 } },
+        'application/json': { schema: movieListSchema, example: { data: [movieExample], page: 1, limit: 20, total: 1, nextPage: null } },
       },
     },
     400: invalidParameterResponse('year'),

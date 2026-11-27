@@ -27,7 +27,7 @@ const listRoute = createRoute({
       content: {
         'application/json': {
           schema: studioListSchema,
-          example: { data: [studioExample], page: 1, limit: 20, total: 1 },
+          example: { data: [studioExample], page: 1, limit: 20, total: 1, nextPage: null },
         },
       },
     },

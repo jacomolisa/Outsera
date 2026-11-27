@@ -24,6 +24,11 @@ export function offsetOf({ page, limit }: Pagination): number {
   return (page - 1) * limit;
 }
 
+/** Envelope das listas. `nextPage` é `null` quando não há mais itens depois desta página. */
+export function pageOf<T>(data: T[], { page, limit }: Pagination, total: number) {
+  return { data, page, limit, total, nextPage: page * limit < total ? page + 1 : null };
+}
+
 export function paginatedSchema<T extends z.ZodType>(item: T, name: string, description: string) {
   return z
     .object({
@@ -34,6 +39,11 @@ export function paginatedSchema<T extends z.ZodType>(item: T, name: string, desc
         .number()
         .int()
         .openapi({ description: 'Quantidade de itens que atendem aos filtros, antes da paginação.', example: 1 }),
+      nextPage: z.number().int().nullable().openapi({
+        description:
+          'Número da próxima página, ou `null` quando não há. Para buscá-la, repita a requisição com os mesmos filtros e `limit`.',
+        example: 2,
+      }),
     })
     .openapi(name, { description });
 }
