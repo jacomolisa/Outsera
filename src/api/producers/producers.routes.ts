@@ -1,6 +1,7 @@
-import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
+import { createRoute } from '@hono/zod-openapi';
 import type { Db } from '../../libs/database/sqlite-adapter.js';
 import { internalErrorResponse } from '../../shared/errors.js';
+import { createRouter } from '../../shared/router.js';
 import { findProducerIntervals } from './intervals.service.js';
 import { producerIntervalsSchema } from './producers.schemas.js';
 
@@ -37,7 +38,7 @@ const intervalsRoute = createRoute({
 });
 
 export function createProducersRoutes(db: Db) {
-  const routes = new OpenAPIHono();
+  const routes = createRouter();
 
   routes.openapi(intervalsRoute, async (c) => c.json(await findProducerIntervals(db), 200));
 

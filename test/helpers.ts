@@ -14,3 +14,12 @@ export async function getJson(app: { request: (path: string) => Response | Promi
   const response = await app.request(path);
   return { status: response.status, body: (await response.json()) as any };
 }
+
+/** Envelope esperado de uma lista que cabe na primeira página. */
+export function listOf(items: unknown[]) {
+  return { data: items, page: 1, limit: 20, total: items.length };
+}
+
+export function idsOf(body: { data: { id: number }[] }): number[] {
+  return body.data.map((item) => item.id);
+}

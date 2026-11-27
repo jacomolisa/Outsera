@@ -29,7 +29,7 @@ src/
   seed/                      # carga do CSV, com as regras de entrada
     movielist.service.ts     # lê o arquivo, usa libs/csv e aplica as regras -> MovieRecord[]
     load.service.ts          # MovieRecord[] -> banco, em transação
-  shared/                    # comum às rotas: erro, hook de validação, schemas de paginação, id e { id, name }
+  shared/                    # comum às rotas: erro, hook de validação, parâmetros, paginação, busca e { id, name }
   api/                       # raiz da camada HTTP: onde as rotas começam
     index.ts                 # agrupador: monta cada módulo com app.route('/<recurso>', ...)
     openapi.ts               # /openapi.json e Swagger UI (/docs), agregando os módulos
