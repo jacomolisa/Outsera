@@ -8,10 +8,36 @@ API RESTful que lê `docs/challenge/Movielist.csv` (Golden Raspberry Awards, cat
 
 ## Stack
 
-_A definir no planejamento (ver `docs/tasks/`). Atualize esta seção quando decidir._
+Definida no Discovery. Alternativas, medições, motivos e débito técnico em `docs/discovery/stack.md`.
 
-- Linguagem/framework: TBD
-- Banco: embarcado em memória (H2, SQLite ou equivalente). Nenhuma instalação externa.
+- Runtime: Node.js >= 24 (LTS), via `engines`. TypeScript obrigatório.
+- Framework HTTP: Hono.
+- Banco: SQLite embarcado em memória, via `node:sqlite` (sem módulo nativo). Nenhuma instalação externa.
+- Acesso a dados: Drizzle ORM com o driver `sqlite-proxy` e um adaptador próprio para `node:sqlite`. O adaptador é débito técnico assumido e deve ficar isolado em um único módulo. Plano de saída: `better-sqlite3`.
+- Modelo: 5 tabelas (`movie`, `producer`, `studio`, `movie_producer`, `movie_studio`). `studio` e `movie_studio` estão fora do exigido, por decisão. Colunas, restrições e índices em `docs/database-schema.md`: atualize-o junto com `schema.ts` e `ddl.ts`.
+- Consultas: use o query builder do Drizzle (`$with`) em vez de `db.all(sql\`...\`)`. O SQL cru devolve arrays, não objetos.
+- Fixar a versão exata do `drizzle-orm` (0.x).
+
+## Arquitetura
+
+Estrutura de pastas, camadas, regras de dependência e decisões de desenho em `docs/architecture.md`. Resumo: camada HTTP em `src/api/` (um `index.ts` agrupador e uma pasta por recurso), infraestrutura em `src/libs/`, carga do CSV em `src/seed/`. Siga esse documento ao criar arquivos e atualize-o se a estrutura mudar.
+
+## Documentação de referência
+
+Fontes da verdade, permanentes, em `docs/`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `docs/domain-rules.md` | Regras de negócio, entrada do CSV, cálculo, ordem e empates |
+| `docs/api-contract.md` | Endpoints, respostas, erros e configuração (`CSV_PATH`, `PORT`) |
+| `docs/database-schema.md` | Tabelas, restrições e índices |
+| `docs/architecture.md` | Estrutura de pastas, camadas e decisões de desenho |
+| `docs/test-scenarios.md` | Matriz de testes com os resultados esperados |
+| `docs/discovery/stack.md` | Stack, alternativas e débito técnico |
+
+- `docs/tasks/<slug>/` (`plan.md`, `tasks.md`) é **temporário**: serve só para conduzir o desenvolvimento. Não é fonte da verdade, e nenhum documento permanente deve apontar para ele. Uma decisão que precise durar vai para o documento permanente correspondente.
+- Se o código divergir de um desses documentos, o documento vence, a não ser que a tarefa seja justamente mudá-lo. Nesse caso, atualize o documento na mesma tarefa (para o banco, ver "Validação do schema").
+- Um cenário de teste novo exige uma linha em `docs/test-scenarios.md`.
 
 ## Comandos
 
@@ -24,7 +50,7 @@ _Preencher após a implementação:_
 
 - O CSV usa `;` como separador. Colunas: `year;title;studios;producers;winner`.
 - `winner` vale `yes` para vencedores e fica vazio para os demais. **Só vencedores entram no cálculo.**
-- A coluna `producers` pode trazer vários nomes, ex.: `"A, B and C"`. Separe por vírgula e por ` and `, removendo espaços extras. Um filme com N produtores conta para cada um deles.
+- A coluna `producers` pode trazer vários nomes, ex.: `"A, B and C"`. Separe por vírgula e pela palavra `and` isolada, removendo espaços extras. Cuidado com `", and"`, que não pode gerar um nome `and X`. Regra completa em `docs/domain-rules.md`. Um filme com N produtores conta para cada um deles.
 - O intervalo é calculado **por produtor**, entre vitórias adjacentes ordenadas por ano. Quem tem 3 vitórias gera 2 intervalos.
 - Produtor com uma única vitória não gera intervalo.
 - `min` e `max` são listas: em caso de empate, todos os produtores empatados entram.
@@ -68,6 +94,10 @@ Todo trabalho não trivial vive em `docs/tasks/<slug>/`, mesmo que seja uma tare
   - subtask `blocked`, ou subtask bloqueante (`Bloqueante = sim`) de etapa anterior que não esteja `done`.
   Se surgir uma decisão nova durante o trabalho, pare, registre em "Decisões em aberto", pergunte ao usuário e só retome após a resposta. Não assuma um padrão por conta própria.
 - **Checagem de aderência (aviso, não bloqueio):** ao iniciar cada tarefa, compare-a com o enunciado em `docs/challenge/` e as regras deste arquivo. Se ela parecer fora do escopo, desnecessária ou conflitar com o desafio, avise o usuário em uma ou duas linhas antes de seguir, e deixe a decisão com ele. Se estiver aderente, siga sem comentar.
+- **Validação do schema (guardrail, bloqueia):** ao iniciar cada tarefa, compare-a com `docs/database-schema.md`. Esse arquivo é a fonte da verdade do banco. Se a tarefa exigir algo que ele não define (tabela, coluna, tipo, restrição, índice ou relação nova ou diferente), **pare**, aponte o conflito ao usuário e não implemente. Só siga com a mudança se a tarefa for de mudança de banco.
+  - Uma tarefa de mudança de banco deve ter, no `tasks.md`, uma subtask para atualizar `docs/database-schema.md` (e `schema.ts` e `ddl.ts`). Ela precisa ser criada antes da implementação e depender da subtask que altera o schema, ou ser a primeira a ser feita.
+  - Essa subtask só vira `done` quando o documento, `schema.ts` e `ddl.ts` estão consistentes entre si.
+  - Se a tarefa não mexe no banco, não há o que atualizar.
 - Atualize o `Status` no momento em que ele muda, não no fim.
 - Só marque `done` com a verificação feita (teste de integração passando, quando aplicável).
 - Decisão relevante ou correção de sugestão do agente também vai para `docs/AI-USAGE.md`.
