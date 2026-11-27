@@ -57,8 +57,32 @@ Nos exemplos abaixo, `min` e `max` seguem a ordem definida em `domain-rules.md`.
 | 34 | (sem fixture) | `server.ts` com `PORT=abc`, `PORT=0` e `PORT=70000` | O processo termina com código diferente de zero: `PORT inválida` |
 | 35 | (usa `challenge`) | `CSV_PATH` vazia | Mesmo resultado do cenário 1 |
 | 36 | (usa `challenge`) | `HEAD /producers/intervals` é atendido pela rota `GET` | `200`, sem corpo |
+| 37 | `catalog` | `GET /movies`: representação, envelope, ordem (`year`, `title`, `id`) e ids da carga | Todos os filmes de `movies`, `page` 1, `limit` 20, `total` 6 |
+| 38 | `catalog` | `GET /movies/{id}`, inclusive sem produtor e sem estúdio | O item de `movies` com o id |
+| 39 | `catalog` | Filtros de `/movies`, sozinhos e combinados, sem cortar a representação | `movieQueries.filters`. Sem resultado: `200`, `data` vazio |
+| 40 | `catalog` | Busca por `title`: caixa, acentos, espaços, `%` e `_` como texto comum | `movieQueries.search` |
+| 41 | `catalog` | Paginação: páginas em sequência, `limit` 100, página além do fim e `page` no maior inteiro seguro | Fatias da lista ordenada, relações completas e `total` 6 |
+| 42 | `catalog` | `/movies` com parâmetro fora do tipo ou da faixa, ou `title` vazio depois de normalizado | `400` com `parâmetro inválido: <nome>` |
+| 43 | `catalog` | Parâmetro conhecido repetido nas três listas, e parâmetro desconhecido | `400` para o repetido. O desconhecido é ignorado |
+| 44 | `catalog` | `{id}` inválido e `{id}` inexistente nos três detalhes | `400` com `parâmetro inválido: id` e `404` com `recurso não encontrado` |
+| 45 | `catalog` | `GET /producers` e `GET /producers/{id}`: ordem em comparação simples e paginação | `producers` |
+| 46 | `catalog` | Filtros `name` e `studioId` de `/producers` | `producerQueries` |
+| 47 | `catalog` | `/producers/intervals` não é tratado como id | `200` com `min` e `max` |
+| 48 | `catalog` | `/producers` com parâmetro inválido | `400` com `parâmetro inválido: <nome>` |
+| 49 | `catalog` | `GET /studios` e `GET /studios/{id}`: nomes com espaços colapsados, ordem e paginação | `studios` |
+| 50 | `catalog` | Filtros `name` e `producerId` de `/studios` | `studioQueries` |
+| 51 | `catalog` | `/studios` com parâmetro inválido | `400` com `parâmetro inválido: <nome>` |
+| 52 | (usa `catalog`) | Falha de banco nas listas e nos detalhes | `500` com `erro interno` |
+| 53 | (usa `empty-file`) | Listas com a base vazia | `200`, `data` vazio e `total` 0 |
+| 54 | (sem fixture) | O OpenAPI cumpre "Endpoints" e "Documentação no Swagger" do contrato | Rotas, parâmetros, status, tags, descrições, exemplos e schemas nomeados |
 
 Os cenários 2 a 5 usam o mesmo formato de resposta, `{ "min": [], "max": [] }`.
+
+## Cenário `catalog`
+
+Usado pela leitura de filmes, produtores e estúdios (cenários 37 a 52). O CSV reúne: título e ano repetidos, maiúsculas antes de minúsculas e `É` depois de `Z`, nomes que diferem só na caixa, estúdios com espaços repetidos, filme sem produtor, filme sem estúdio, e títulos com acento, `%`, `_` e espaços repetidos no meio.
+
+O `expected.json` deste cenário tem as listas completas, já ordenadas (`movies`, `producers`, `studios`), e as consultas com os ids esperados, na ordem (`movieQueries`, `producerQueries`, `studioQueries`). `total` é a quantidade de ids.
 
 ## Cenários calculados
 

@@ -1,0 +1,119 @@
+{
+  "movies": [
+    {
+      "id": 5,
+      "year": 1985,
+      "title": "Under_score   Movie",
+      "winner": false,
+      "producers": [],
+      "studios": [{ "id": 4, "name": "fox films" }]
+    },
+    {
+      "id": 3,
+      "year": 1990,
+      "title": "Alpha 100%",
+      "winner": true,
+      "producers": [{ "id": 4, "name": "ann" }],
+      "studios": [{ "id": 3, "name": "Fox Films" }]
+    },
+    {
+      "id": 4,
+      "year": 1990,
+      "title": "Alpha 100%",
+      "winner": false,
+      "producers": [{ "id": 3, "name": "Bob" }],
+      "studios": []
+    },
+    {
+      "id": 2,
+      "year": 1990,
+      "title": "beta",
+      "winner": false,
+      "producers": [
+        { "id": 2, "name": "Ann" },
+        { "id": 3, "name": "Bob" }
+      ],
+      "studios": [{ "id": 2, "name": "MGM" }]
+    },
+    {
+      "id": 1,
+      "year": 2001,
+      "title": "Zeta",
+      "winner": true,
+      "producers": [{ "id": 1, "name": "Roland Joffé" }],
+      "studios": [
+        { "id": 2, "name": "MGM" },
+        { "id": 1, "name": "Warner Bros." }
+      ]
+    },
+    {
+      "id": 6,
+      "year": 2001,
+      "title": "Éclair",
+      "winner": true,
+      "producers": [
+        { "id": 5, "name": "Allan Carr" },
+        { "id": 2, "name": "Ann" }
+      ],
+      "studios": [{ "id": 1, "name": "Warner Bros." }]
+    }
+  ],
+  "producers": [
+    { "id": 5, "name": "Allan Carr" },
+    { "id": 2, "name": "Ann" },
+    { "id": 3, "name": "Bob" },
+    { "id": 1, "name": "Roland Joffé" },
+    { "id": 4, "name": "ann" }
+  ],
+  "studios": [
+    { "id": 3, "name": "Fox Films" },
+    { "id": 2, "name": "MGM" },
+    { "id": 1, "name": "Warner Bros." },
+    { "id": 4, "name": "fox films" }
+  ],
+  "movieQueries": {
+    "filters": [
+      { "query": "year=1990", "ids": [3, 4, 2] },
+      { "query": "year=0", "ids": [] },
+      { "query": "winner=true", "ids": [3, 1, 6] },
+      { "query": "winner=false", "ids": [5, 4, 2] },
+      { "query": "producerId=2", "ids": [2, 6] },
+      { "query": "studioId=1", "ids": [1, 6] },
+      { "query": "year=1990&winner=false", "ids": [4, 2] },
+      { "query": "producerId=2&studioId=2", "ids": [2] },
+      { "query": "title=alpha&winner=true&year=1990&producerId=4&studioId=3", "ids": [3] },
+      { "query": "year=2001&winner=false", "ids": [] },
+      { "query": "producerId=999", "ids": [] },
+      { "query": "studioId=9007199254740991", "ids": [] }
+    ],
+    "search": [
+      { "query": "title=ECLAIR", "ids": [6] },
+      { "query": "title=%C3%A9cl", "ids": [6] },
+      { "query": "title=ta", "ids": [2, 1] },
+      { "query": "title=%20%20under_score%20%20%20%20MOVIE%20", "ids": [5] },
+      { "query": "title=%25", "ids": [3, 4] },
+      { "query": "title=_", "ids": [5] },
+      { "query": "title=a%25b", "ids": [] }
+    ]
+  },
+  "producerQueries": [
+    { "query": "name=ann", "ids": [2, 4] },
+    { "query": "name=JOFFE", "ids": [1] },
+    { "query": "name=offe", "ids": [1] },
+    { "query": "name=%25", "ids": [] },
+    { "query": "studioId=2", "ids": [2, 3, 1] },
+    { "query": "studioId=1", "ids": [5, 2, 1] },
+    { "query": "studioId=4", "ids": [] },
+    { "query": "studioId=999", "ids": [] },
+    { "query": "studioId=2&name=o", "ids": [3, 1] }
+  ],
+  "studioQueries": [
+    { "query": "name=FOX", "ids": [3, 4] },
+    { "query": "name=warner%20%20%20bros", "ids": [1] },
+    { "query": "name=_", "ids": [] },
+    { "query": "producerId=2", "ids": [2, 1] },
+    { "query": "producerId=3", "ids": [2] },
+    { "query": "producerId=999", "ids": [] },
+    { "query": "producerId=2&name=war", "ids": [1] }
+  ]
+}
