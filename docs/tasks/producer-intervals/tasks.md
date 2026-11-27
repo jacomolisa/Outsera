@@ -16,7 +16,7 @@
 | T16 | Domínio producers: lista, filtros, detalhe, ordem das rotas, documentação e testes | done | T15 | 9 | sim |
 | T17 | Domínio studios: lista, filtros, detalhe, documentação e testes | done | T15 | 9 | sim |
 | T7 | Conferência final: matriz completa passando, cada cenário com o seu teste e OpenAPI igual ao contrato | done | T16, T17 | 10 | sim |
-| T8 | README: requisitos, como rodar, como testar, limitações | todo | T7 | 11 | sim |
+| T8 | README: requisitos, como rodar, como testar, limitações | done | T7 | 11 | sim |
 | T9 | Atualizar comandos no `AGENTS.md` e fechar `docs/AI-USAGE.md` | todo | T7 | 11 | sim |
 | T11 | Publicar o código em um repositório git remoto (requisito 4.5) | todo | T8, T9 | 12 | não |
 
