@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { createApi } from './api/index.js';
 import { readCsvPath } from './config.js';
 import { ddl } from './database/ddl.js';
 import { openDatabase, type Database } from './libs/database/sqlite-adapter.js';
@@ -17,5 +17,5 @@ export async function createApp({ csvPath = readCsvPath(), database = openDataba
   database.exec(ddl);
   await loadMovies(database.db, await readMovielist(csvPath));
 
-  return new Hono();
+  return createApi(database.db);
 }

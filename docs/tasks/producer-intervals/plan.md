@@ -85,7 +85,7 @@ Feita junto com o backend. Endpoints, filtros e Swagger em [`docs/api-contract.m
 
 Não testado. Cada item tem uma subtask responsável.
 
-- `HEAD` (T5): confirmar se o Hono o atende pela rota `GET`. Se sim, registrar no contrato como exceção ao `404`.
+- `HEAD` (T5): **verificado.** O Hono o atende pela rota `GET`. Registrado no contrato como exceção ao `404`, com o cenário 36.
 - Swagger sem internet (T6): confirmar se o `@hono/swagger-ui` carrega a interface de uma CDN. Se sim, avisar no README.
 
 ## Decisões em aberto

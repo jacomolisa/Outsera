@@ -56,6 +56,7 @@ Nos exemplos abaixo, `min` e `max` seguem a ordem definida em `domain-rules.md`.
 | 33 | (usa `challenge`) | Falha de banco: `database` passado a `createApp` e fechado depois da carga | `500` com `message` contendo `erro interno`, sem stack trace no corpo |
 | 34 | (sem fixture) | `server.ts` com `PORT=abc`, `PORT=0` e `PORT=70000` | O processo termina com código diferente de zero: `PORT inválida` |
 | 35 | (usa `challenge`) | `CSV_PATH` vazia | Mesmo resultado do cenário 1 |
+| 36 | (usa `challenge`) | `HEAD /producers/intervals` é atendido pela rota `GET` | `200`, sem corpo |
 
 Os cenários 2 a 5 usam o mesmo formato de resposta, `{ "min": [], "max": [] }`.
 

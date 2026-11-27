@@ -9,3 +9,8 @@ export function fixtureCsv(scenario: string): string {
 export function expectedOf(scenario: string): any {
   return JSON.parse(readFileSync(`test/fixtures/${scenario}/expected.json`, 'utf8'));
 }
+
+export async function getJson(app: { request: (path: string) => Response | Promise<Response> }, path: string) {
+  const response = await app.request(path);
+  return { status: response.status, body: (await response.json()) as any };
+}

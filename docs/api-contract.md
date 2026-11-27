@@ -138,6 +138,8 @@ Formato único:
 | `404` | Qualquer rota ou método não registrado, ou id inexistente |
 | `500` | Erro inesperado na consulta. A resposta não expõe stack trace |
 
+Exceção: `HEAD` é atendido pela rota `GET` correspondente, com o mesmo status e sem corpo. É o comportamento do Hono, e vale o `404` para rota inexistente.
+
 Limitação aceita: um método não suportado em uma rota existente (ex.: `POST /producers/intervals`) responde `404` e não `405`, que é o padrão do Hono.
 
 As mensagens são em português e contêm o trecho abaixo, que é o conferido pelos testes:
