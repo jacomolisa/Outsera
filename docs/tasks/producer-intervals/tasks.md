@@ -7,7 +7,7 @@
 | T10 | Fixtures e `expected.json` dos cenários de `docs/test-scenarios.md` | done | T1 | 2 | sim |
 | T2 | Banco: adaptador em `libs/database`, schema e DDL das 5 tabelas em `database/` (com colunas de busca e índices) e `libs/text` | done | T1 | 2 | sim |
 | T13 | Banco: conferir `docs/database-schema.md`, `schema.ts` e `ddl.ts` consistentes entre si | done | T2 | 3 | sim |
-| T3 | `libs/csv` (genérico) e `seed/movielist.service.ts` (regras de entrada e mensagens de erro) | todo | T2, T10 | 3 | sim |
+| T3 | `libs/csv` (genérico) e `seed/movielist.service.ts` (regras de entrada e mensagens de erro) | done | T2, T10 | 3 | sim |
 | T4 | `createApp` assíncrono, `seed/load.service.ts` em transação com colunas de busca e ids, configuração, checagem do Node. Testes 13 a 16, 25 a 28, 31, 32 e 34 | todo | T3, T13 | 4 | sim |
 | T5 | Consulta (`LAG`), rota `GET /producers/intervals` documentada, erros `404` e `500`, verificação do `HEAD`. Testes 1 a 12, 17, 19 a 24, 29, 30, 33 e 35 | todo | T4 | 5 | sim |
 | T6 | Swagger da rota exigida: `/openapi.json`, `/docs`, dados gerais, tag e verificação do uso de CDN. Teste 18 | todo | T5 | 6 | sim |
