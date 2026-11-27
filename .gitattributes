@@ -1,0 +1,2 @@
+# As fixtures testam BOM, CRLF e codificação: os bytes não podem ser convertidos.
+test/fixtures/** -text

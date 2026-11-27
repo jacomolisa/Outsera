@@ -1,0 +1,30 @@
+{
+  "min": [
+    {
+      "producer": "Zed",
+      "interval": 5,
+      "previousWin": 1990,
+      "followingWin": 1995
+    },
+    {
+      "producer": "ann",
+      "interval": 5,
+      "previousWin": 1990,
+      "followingWin": 1995
+    }
+  ],
+  "max": [
+    {
+      "producer": "Zed",
+      "interval": 5,
+      "previousWin": 1990,
+      "followingWin": 1995
+    },
+    {
+      "producer": "ann",
+      "interval": 5,
+      "previousWin": 1990,
+      "followingWin": 1995
+    }
+  ]
+}

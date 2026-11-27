@@ -1,0 +1,24 @@
+{
+  "min": [
+    {
+      "producer": "Bob",
+      "interval": 2,
+      "previousWin": 1990,
+      "followingWin": 1992
+    }
+  ],
+  "max": [
+    {
+      "producer": "Ann",
+      "interval": 9,
+      "previousWin": 1990,
+      "followingWin": 1999
+    },
+    {
+      "producer": "Cid",
+      "interval": 9,
+      "previousWin": 1990,
+      "followingWin": 1999
+    }
+  ]
+}

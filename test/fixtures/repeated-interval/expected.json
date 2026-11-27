@@ -1,0 +1,24 @@
+{
+  "min": [
+    {
+      "producer": "T",
+      "interval": 5,
+      "previousWin": 2000,
+      "followingWin": 2005
+    },
+    {
+      "producer": "T",
+      "interval": 5,
+      "previousWin": 2005,
+      "followingWin": 2010
+    }
+  ],
+  "max": [
+    {
+      "producer": "U",
+      "interval": 30,
+      "previousWin": 1990,
+      "followingWin": 2020
+    }
+  ]
+}

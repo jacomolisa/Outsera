@@ -1,0 +1,18 @@
+{
+  "min": [
+    {
+      "producer": "P",
+      "interval": 6,
+      "previousWin": 2000,
+      "followingWin": 2006
+    }
+  ],
+  "max": [
+    {
+      "producer": "P",
+      "interval": 6,
+      "previousWin": 2000,
+      "followingWin": 2006
+    }
+  ]
+}

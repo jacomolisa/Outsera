@@ -4,8 +4,8 @@
 |---|---|---|---|---|---|
 | T0 | Spike: Drizzle + `sqlite-proxy` + `node:sqlite` (fora do repo) | done | - | 0 | sim |
 | T1 | Setup do projeto conforme "Ferramentas do projeto" em `stack.md`: Hono, `vitest`, `engines >= 24`, scripts, `.gitignore` | done | T0 | 1 | sim |
-| T10 | Fixtures e `expected.json` dos cenários de `docs/test-scenarios.md` | doing | T1 | 2 | sim |
-| T2 | Banco: adaptador em `libs/database`, schema e DDL das 5 tabelas em `database/` (com colunas de busca e índices) e `libs/text` | todo | T1 | 2 | sim |
+| T10 | Fixtures e `expected.json` dos cenários de `docs/test-scenarios.md` | done | T1 | 2 | sim |
+| T2 | Banco: adaptador em `libs/database`, schema e DDL das 5 tabelas em `database/` (com colunas de busca e índices) e `libs/text` | doing | T1 | 2 | sim |
 | T13 | Banco: conferir `docs/database-schema.md`, `schema.ts` e `ddl.ts` consistentes entre si | todo | T2 | 3 | sim |
 | T3 | `libs/csv` (genérico) e `seed/movielist.service.ts` (regras de entrada e mensagens de erro) | todo | T2, T10 | 3 | sim |
 | T4 | `createApp` assíncrono, `seed/load.service.ts` em transação com colunas de busca e ids, configuração, checagem do Node. Testes 13 a 16, 25 a 28, 31, 32 e 34 | todo | T3, T13 | 4 | sim |
