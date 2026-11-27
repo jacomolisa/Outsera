@@ -10,7 +10,7 @@
 | T3 | `libs/csv` (genérico) e `seed/movielist.service.ts` (regras de entrada e mensagens de erro) | done | T2, T10 | 3 | sim |
 | T4 | `createApp` assíncrono, `seed/load.service.ts` em transação com colunas de busca e ids, configuração, checagem do Node. Testes 13 a 16, 25 a 28, 31, 32 e 34 | done | T3, T13 | 4 | sim |
 | T5 | Consulta (`LAG`), rota `GET /producers/intervals` documentada, erros `404` e `500`, verificação do `HEAD`. Testes 1 a 12, 17, 19 a 24, 29, 30, 33, 35 e 36 | done | T4 | 5 | sim |
-| T6 | Swagger da rota exigida: `/openapi.json`, `/docs`, dados gerais, tag e verificação do uso de CDN. Teste 18 | todo | T5 | 6 | sim |
+| T6 | Swagger da rota exigida: `/openapi.json`, `/docs`, dados gerais, tag e verificação do uso de CDN. Teste 18 | done | T5 | 6 | sim |
 | T12 | Cenários de filmes, produtores, estúdios, busca, parâmetros e Swagger: linhas em `docs/test-scenarios.md`, fixtures e `expected.json` à mão | todo | T6 | 7 | sim |
 | T15 | `shared/` (erro, hook de validação, paginação, id, `{ id, name }`) e domínio movies: lista, filtros, detalhe, documentação e testes | todo | T12 | 8 | sim |
 | T16 | Domínio producers: lista, filtros, detalhe, ordem das rotas, documentação e testes | todo | T15 | 9 | sim |

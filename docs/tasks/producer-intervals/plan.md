@@ -86,7 +86,7 @@ Feita junto com o backend. Endpoints, filtros e Swagger em [`docs/api-contract.m
 Não testado. Cada item tem uma subtask responsável.
 
 - `HEAD` (T5): **verificado.** O Hono o atende pela rota `GET`. Registrado no contrato como exceção ao `404`, com o cenário 36.
-- Swagger sem internet (T6): confirmar se o `@hono/swagger-ui` carrega a interface de uma CDN. Se sim, avisar no README.
+- Swagger sem internet (T6): **verificado.** O `@hono/swagger-ui` carrega a interface da CDN jsdelivr. A versão da `swagger-ui-dist` foi fixada. Avisar no README (T8).
 
 ## Decisões em aberto
 
